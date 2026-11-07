@@ -1,0 +1,10 @@
+__pycache__/
+sim_build/
+results.xml
+build_hw/
+*.fst
+*.vcd
+.pytest_cache/
+.venv/
+uv.lock
+build/

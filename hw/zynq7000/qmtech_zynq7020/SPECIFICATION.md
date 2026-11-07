@@ -186,17 +186,11 @@ configuration:
       };
   };
   ```
-* The user-space driver MUST await the interrupt using `epoll()` / non-blocking read on `/dev/uio0` without busy-waiting or thread locks. `Zynq7000IoProcessor::stop()` MUST wake any concurrent `step()` blocked in `poll()` via a dedicated wakeup `eventfd` and synchronize `close_uio()` (`munmap`) with `step()` so stopping from another thread never unmaps the AXI-Lite window underneath an active `step()`.
-* **Re-arm rule (2026-10-30)**: reading a UIO event leaves the interrupt masked by `generic-uio`.
-  The bridge records that (`note_interrupt_taken()`) and re-arms it (W1C `REG_IRQ_STATUS`, then
-  write `1` to the UIO fd) on the first `step()` that finds the egress buffer empty
-  (`rearm_if_drained()`), whether that `step()` was woken by the interrupt or by polling. It never
-  unmasks while egress is non-empty (the level interrupt would fire again at once). Rationale: the
-  old `ack_interrupt()` unmasked only if egress was empty at that instant and nothing re-armed it
-  later, so one burst left the processor on 10 ms poll timeouts for good (2026-10-30 code review).
+* The user-space driver MUST await the interrupt on `/dev/uio0` without busy-waiting.
+* **Software side**: the interrupt re-arm rule and the user-space driver live in AbstractX, not here.
 * **Refines**: `[SPEC-ARCH-01]`
 * **Method**: `Test`
-* **Verified by**: `host-tests` (`tests/test_adversarial_invariants.py`, `sim/test_zynq_target.cpp`)
+* **Verified by**: `cocotb-regression` (`test_asp_axi_lite_bridge_cocotb`)
 
 ### `[SPEC-ZYNQ-03]` Fixed 64-Byte TLP Routing (`asp-tlp-64b`)
 * All transactions between PS and PL MUST be encapsulated into strict 64-byte (16 x 32-bit DWORD) TLP containers.
@@ -210,6 +204,7 @@ configuration:
 * **Verified by**: `cocotb-regression` (`test_asp_router_cocotb`)
 
 ### `[SPEC-ZYNQ-07]` Two Transport Paths: Mailbox for Small Messages, DMA for Streams
+* **Superseded (2026-11-07)**: the 100% PIO decision below is replaced by `[SPEC-FAB-02]` in `docs/SPECIFICATION.md`: no PIO; custom blocks. The transport split by shape below still stands, with the PIO FIFOs and pio2 DMA to be re-specified.
 * **Decision (project owner, 2026-10-30)**: the FPGA is **100% PIO**: the pio2 tile
   (`rtl/pio`, RP2040/RP2350 PIO ISA) and pio2's own interconnect (AXI4-Lite registers, event
   FIFO, DMA engine and rings, trace; `rtl/pio/docs/INTERCONNECT_SPECIFICATION.md`). No other

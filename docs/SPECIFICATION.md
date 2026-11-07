@@ -1,0 +1,131 @@
+# abstractx-fpga Specification
+
+**Status:** extracted from AbstractX on 2026-11-07. Board validation is tracked per board; see `Not verified` in `engineering_log.md`.
+
+## 1. What this repository is
+
+The FPGA half of AbstractX: a tested TLP, Wishbone and AXI-Stream framework, and a library of small hardware blocks that attach to it.
+It builds and tests on its own, with no AbstractX software.
+
+```mermaid
+flowchart TB
+    subgraph T["Transport: one per board"]
+        SPI["asp_spi_frontend<br/>SPI / Dual-SPI, CRC32, doorbell"]
+        AXI["asp_axi_lite_bridge<br/>Zynq GP0, IRQ_F2P"]
+    end
+    R["asp_router<br/>64-byte TLPs, routed by channel"]
+    WB["asp_wishbone_master"]
+    B["Blocks<br/>Wishbone slave, optional stream, own pins"]
+    SPI --> R
+    AXI --> R
+    R -->|"channel 0x01"| WB
+    WB -->|"completions"| R
+    WB -->|"Wishbone"| B
+    B -->|"TLP stream"| R
+```
+
+### `[SPEC-FAB-01]` Common Framework, Different Transport
+* **Requirement**: every board design uses the same router, Wishbone master and blocks. Only the transport differs: SPI on the small
+  boards, AXI on the Zynq. A block never depends on which transport is present.
+* **Why**: AbstractX carries 64-byte TLPs as its one standard transport on every processor, modelled on PCIe.
+* **Verified by**: `cocotb-regression`, `fpga-fit`
+* **Implementation Target**: `rtl/asp_top.sv`, `hw/zynq7000/qmtech_zynq7020/rtl/top_qmtech_zynq7020.sv`
+* **Open**: the two tops are separate copies, and have drifted (`TODO.md`). Merging them moves tested code, so it is a separate decision.
+
+### `[SPEC-FAB-02]` No PIO on These Boards
+* **Requirement**: the framework has no PIO block and no dependency on pio2. Hardware functions are custom RTL blocks.
+* **Why (decision 2026-11-07, replaces `[SPEC-ZYNQ-07]`'s 100% PIO)**: measured on Gowin, the whole earlier custom design was 3,202 logic cells on the
+  Tang Nano 9K (`8d80607`), and a 4-state-machine PIO tile alone was 13,071 at 16 pins on the 20K and did not fit the 9K at 8 pins (11,436). See `engineering_log.md`.
+  A block written for one job, with AI help, costs little to write and is smaller and faster than a programmable engine.
+* **Requirement**: the router's `s_pio_stream_*` port stays, tied off, as a spare stream port. It is part of the tested router.
+* **Verified by**: `cocotb-regression`, `rtl-lint`
+* **Implementation Target**: `rtl/asp_top.sv`, `sim/cocotb/Makefile`, `hw/common/gowin_synth.tcl`
+
+### `[SPEC-FAB-03]` The Block Socket
+* **Requirement**: a block is one module with: a Wishbone classic slave (`wb_cyc_i wb_stb_i wb_we_i wb_adr_i wb_dat_i wb_dat_o wb_ack_o`);
+  `clk` and active-low `rst_n`; a `CLK_FREQ_HZ` parameter if it has timing; its own pins; and, if it streams, a TLP stream port to the router.
+  It knows nothing about SPI, AXI or the board. New blocks use these port names; existing blocks keep theirs.
+* **Requirement**: adding a block changes only: the block and its test, one address decode entry and one instance per top that uses it, and
+  one line in `sim/CMakeLists.txt`. A change beyond that is a framework change and needs its own reason.
+* **Verified by**: `cocotb-regression`, `rtl-synth-check`
+* **Implementation Target**: `rtl/asp_top.sv`, `docs/ADDING_A_BLOCK.md`
+
+### `[SPEC-FAB-04]` Address Map
+* **Requirement**: all blocks share one map, each with a 256-byte page at `0x400000xx`. A board that leaves a block out reads 0 there.
+
+  | Page | Block | Module | Status |
+  | :--- | :--- | :--- | :--- |
+  | `0x000` | System registers | `asp_sys_regs` | present |
+  | `0x100` | IMU auto-DMA | `asp_imu_auto_dma` | present |
+  | `0x200` | DShot | `asp_dshot_core` | present |
+  | `0x300` | PWM decoder | `asp_pwm_decoder` | present (`asp_top`) |
+  | `0x400` | DShot / serial pin mux | not yet here | reserved |
+  | `0x500` | UART | `asp_uart_core` | present |
+  | `0x600` | NeoPixel | `asp_neopixel_core` | present |
+
+* **Open**: `include/asp_tlp64.h` lists other addresses (`ASP_ADDR_DSHOT_BASE` `0x300`, among others) that do not match this map. AbstractX `TODO.md` already
+  records this. The header is software-facing, so it is corrected with its users, not silently here.
+* **Verified by**: `cocotb-regression`
+* **Implementation Target**: `rtl/asp_top.sv`
+
+### `[SPEC-FAB-05]` Stand-Alone Regression
+* **Requirement**: `tools/run_cocotb.py` runs every target in `sim/CMakeLists.txt` from any directory. A target that does not build or prints no result fails.
+* **Verified by**: `cocotb-regression`
+* **Implementation Target**: `tools/run_cocotb.py`, `sim/cocotb/Makefile`, `sim/CMakeLists.txt`
+
+## 2. Simulator and Studio
+
+```mermaid
+flowchart LR
+    S["Studio (imgui)"] --> H["FpgaHost<br/>read_reg, write_reg, TLPs"]
+    T["Tests, scripts"] --> H
+    H --> X{"Transport"}
+    X --> SP["SPI at the pins"]
+    X --> AX["AXI-Lite at the bridge"]
+    X --> BD["Board: spidev or UIO (later)"]
+    SP --> V["Verilator model of the real RTL"]
+    AX --> V
+```
+
+### `[SPEC-FAB-06]` One Host API Over Any Transport
+* **Requirement**: `FpgaHost` reads and writes registers and sends and receives TLPs through a `Transport`. It does not know which transport
+  it has. `SpiTransport` drives the Dual-SPI pins bit by bit, with CRC32; `AxiTransport` drives the AXI-Lite signals of the bridge, without CRC.
+  The same test runs on both.
+* **Requirement**: the simulator runs the unmodified RTL under Verilator (`asp_top` for SPI, `top_qmtech_zynq7020` for AXI), loaded from Python
+  through a C library, one clock at a time. Nothing in it models the RTL's behaviour in Python.
+* **Requirement**: a board transport can replace a simulated one with no change to code above it. Not built yet.
+* **Verified by**: `host-tests`
+* **Implementation Target**: `src/axfpga/sim.py`, `src/axfpga/transport.py`, `src/axfpga/host.py`, `src/axfpga/tlp.py`
+
+### `[SPEC-FAB-07]` Studio
+* **Requirement**: it talks through `FpgaHost` over SPI or AXI/AXIS, chosen by the design's JSON file, on the simulator now and a board later.
+* **Requirement**: `abstractx-fpga-studio` is a desktop tool in the same style as AbstractX Studio (Dear ImGui through `imgui-bundle`), and works on any `FpgaHost`:
+  choose a design, run, pause and step clocks; a register view built from the cores' JSON files, with reads and writes; a TLP log for both directions;
+  and a pin view showing motors, NeoPixel, PWM and SPI as a timeline. A test drives the real GUI headless.
+* **Status**: specified, not built.
+* **Verified by**: `host-tests`
+* **Implementation Target**: `src/axfpga/studio.py`
+
+### `[SPEC-FAB-08]` Designs and Cores Are Described in JSON
+* **Requirement**: `cores/<name>.json` describes one block: its module, RTL files, registers, pins, parameters and any stream. `designs/<name>.json` describes one
+  buildable design: its top, transport, clock and which cores sit at which base address. The simulator's RTL list and all register names come from these files, so trying a new
+  IP is: write the RTL and test, add its core file, and add it to a design.
+* **Requirement**: a design's base addresses must match its top's address decode. A check reads the RTL, so the files cannot drift apart unnoticed.
+* **Open**: the tops are still hand-written. Generating them from JSON is a later decision, once a few new blocks have shown what it needs.
+* **Verified by**: `host-tests`
+* **Implementation Target**: `cores/`, `designs/`, `src/axfpga/design.py`
+
+### `[SPEC-FAB-09]` AXI Port Word Order
+* **Requirement**: on `asp_axi_lite_bridge`'s packet ports the words of a TLP are in reverse order: the host writes DW15 first and DW0 last, and reads the same way, the header arriving
+  last. The bridge packs its first word into the low end of the 512-bit vector, and the router reads the header from the high end. A packet written DW0 first has a wrong channel and
+  is dropped without any error.
+* **Why it is written down**: `[SPEC-ZYNQ-01]` says only "16 writes commit one packet". This was found by the first run of the real RTL from Python. The RTL is left as it is.
+* **Verified by**: `host-tests`
+* **Implementation Target**: `src/axfpga/transport.py`
+
+### `[SPEC-FAB-10]` One Completion per Read
+* **Requirement**: `asp_wishbone_master` gives exactly one completion for each `MemRd`, whether or not the router is ready when it is offered. It keeps `tvalid` and data stable until accepted, then drops `tvalid`.
+* **Why**: it sent two when `tready` was low on entry. Software matching tags hid it, but each read used two egress slots.
+* **Verified by**: `cocotb-regression` (`test_asp_wishbone_master_cocotb`) and the steady-state test in `tests/test_host.py`
+* **Implementation Target**: `rtl/asp_wishbone_master.sv`
+

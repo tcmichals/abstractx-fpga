@@ -167,9 +167,6 @@ module asp_top #(
     logic         serial_stream_tvalid;
     logic         serial_stream_tready;
 
-    logic [511:0] pio_stream_tdata;
-    logic         pio_stream_tvalid;
-    logic         pio_stream_tready;
 
     asp_router u_router (
         .clk                 (clk),
@@ -198,9 +195,11 @@ module asp_top #(
         .s_esc_stream_tdata  (serial_stream_tdata),
         .s_esc_stream_tvalid (serial_stream_tvalid),
         .s_esc_stream_tready (serial_stream_tready),
-        .s_pio_stream_tdata  (pio_stream_tdata),
-        .s_pio_stream_tvalid (pio_stream_tvalid),
-        .s_pio_stream_tready (pio_stream_tready)
+        // spare stream port, tied off
+        // @impl [SPEC-FAB-02] docs/SPECIFICATION.md
+        .s_pio_stream_tdata  (512'd0),
+        .s_pio_stream_tvalid (1'b0),
+        .s_pio_stream_tready ()
     );
 
     // ------------------------------------------------------------------------
@@ -242,28 +241,25 @@ module asp_top #(
     // PWM Dec:  0x400003xx (PWM Receiver Decoder / Input Capture)
     // Serial:   0x400005xx (High-Speed UART with 256B FIFOs & Auto-TLP)
     // NeoPixel: 0x400006xx (WS2812B RGB Status LED)
-    // PIO:      0x400007xx (Quad-State Machine Tile with RP2040/RP2350 ISA)
     // ------------------------------------------------------------------------
-    logic sys_sel, imu_sel, dshot_sel, pwm_dec_sel, serial_sel, neopixel_sel, pio_sel;
+    logic sys_sel, imu_sel, dshot_sel, pwm_dec_sel, serial_sel, neopixel_sel;
     assign sys_sel      = (wb_adr[31:8] == 24'h400000);
     assign imu_sel      = (wb_adr[31:8] == 24'h400001);
     assign dshot_sel    = (wb_adr[31:8] == 24'h400002);
     assign pwm_dec_sel  = (wb_adr[31:8] == 24'h400003);
     assign serial_sel   = (wb_adr[31:8] == 24'h400005);
     assign neopixel_sel = (wb_adr[31:8] == 24'h400006);
-    assign pio_sel      = (wb_adr[31:8] == 24'h400007) || (wb_adr[31:8] == 24'h400008);
 
-    logic [31:0] sys_wb_dat_r, imu_wb_dat_r, dshot_wb_dat_r, pwm_dec_wb_dat_r, serial_wb_dat_r, neopixel_wb_dat_r, pio_wb_dat_r;
-    logic        sys_wb_ack,   imu_wb_ack,   dshot_wb_ack,   pwm_dec_wb_ack,   serial_wb_ack,   neopixel_wb_ack,   pio_wb_ack;
+    logic [31:0] sys_wb_dat_r, imu_wb_dat_r, dshot_wb_dat_r, pwm_dec_wb_dat_r, serial_wb_dat_r, neopixel_wb_dat_r;
+    logic        sys_wb_ack,   imu_wb_ack,   dshot_wb_ack,   pwm_dec_wb_ack,   serial_wb_ack,   neopixel_wb_ack;
 
-    assign wb_ack   = sys_wb_ack | imu_wb_ack | dshot_wb_ack | pwm_dec_wb_ack | serial_wb_ack | neopixel_wb_ack | pio_wb_ack;
+    assign wb_ack   = sys_wb_ack | imu_wb_ack | dshot_wb_ack | pwm_dec_wb_ack | serial_wb_ack | neopixel_wb_ack;
     assign wb_dat_r = sys_sel      ? sys_wb_dat_r :
                       imu_sel      ? imu_wb_dat_r :
                       dshot_sel    ? dshot_wb_dat_r :
                       pwm_dec_sel  ? pwm_dec_wb_dat_r :
                       serial_sel   ? serial_wb_dat_r :
-                      neopixel_sel ? neopixel_wb_dat_r :
-                      pio_sel      ? pio_wb_dat_r : 32'd0;
+                      neopixel_sel ? neopixel_wb_dat_r : 32'd0;
 
     // System Control, PCIe ID & Master Timestamp Registers (Base: 0x40000000)
     asp_sys_regs u_sys_regs (
@@ -379,33 +375,6 @@ module asp_top #(
         .m_tlp_tvalid    (serial_stream_tvalid),
         .m_tlp_tready    (serial_stream_tready),
         .o_uart_irq      ()
-    );
-
-    // PIO Subsystem Tile 0 (Base: 0x40000700): pio2 tile behind the Wishbone -> AXI4-Lite wrapper ([SPEC-TLP-05])
-    asp_pio_wrap #(
-        .BASE_ADDR(32'h40000700),
-        .TILE_ID  (0)
-    ) u_pio_tile (
-        .clk             (clk),
-        .rst_n           (sync_rst_n),
-        .i_sys_timestamp (sys_timestamp),
-        .i_gpio          ({16'd0, i_pwm_pins, imu_int_i, imu_miso, 10'd0}),
-        .o_gpio_out      (),
-        .o_gpio_pindir   (),
-        .wb_cyc_i        (wb_cyc && pio_sel),
-        .wb_stb_i        (wb_stb && pio_sel),
-        .wb_we_i         (wb_we),
-        .wb_adr_i        (wb_adr),
-        .wb_dat_i        (wb_dat_w),
-        .wb_dat_o        (pio_wb_dat_r),
-        .wb_ack_o        (pio_wb_ack),
-        .s_tlp_tdata     (512'd0),          // router port for PIO channels: EL-1027-39
-        .s_tlp_tvalid    (1'b0),
-        .s_tlp_tready    (),
-        .m_tlp_tdata     (pio_stream_tdata),
-        .m_tlp_tvalid    (pio_stream_tvalid),
-        .m_tlp_tready    (pio_stream_tready),
-        .o_pio_irq       ()
     );
 
 endmodule

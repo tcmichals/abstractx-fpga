@@ -56,31 +56,28 @@ architectures: Allwinner E906 remoteproc IPC and Zynq PS↔PL AXI/BRAM transport
 have separate memory maps, cache rules, drivers, and specifications.
 
 ### 1.2 TLP Packet Operations (`PacketType`)
+The values are those in `include/asp_tlp64.h`, which the RTL uses.
 * `0x01 MemRd`: Memory-Mapped Register Read Request.
 * `0x02 MemWr`: Memory-Mapped Register Write Request.
 * `0x03 CplD`: Completion with Data (Response to `MemRd`).
-* `0x04 DMA_Stream`: Autonomous streaming data packet (e.g. IMU Auto-DMA sample).
-* `0x05 DMA_Cfg`: Configuration packet for Auto-DMA hardware engines.
+* `0x04 Cpl`: Completion status.
+* `0x10 DMA_Stream`: Autonomous streaming data packet (e.g. IMU Auto-DMA sample).
+* `0x11 DMA_Cfg`: Configuration packet for Auto-DMA hardware engines.
 
 ### 1.3 Channel Identifiers (`Channel`)
-* `0x00`: System Management & BAR Registers.
-* `0x01`: Flight Controller Core / Attitude Command.
-* `0x02`: High-Rate Sensor Telemetry (IMU, Baro, Mag, GPS).
-* `0x03`: Actuator Outputs (DShot, PWM, GPIO).
+The values are those in `include/asp_tlp64.h`. `asp_router` routes `0x01`, `0x02` and `0x05` on the way in and drops others.
+* `0x01`: Control, the Wishbone gateway.
+* `0x02`: Telemetry, the IMU Auto-DMA stream.
+* `0x03`: Flight log stream.
+* `0x04`: Debug trace.
+* `0x05`: ESC serial tunnel.
+* `0x06` / `0x07` / `0x08`: SPI, I2C and GPIO bridges (defined in the header, no RTL here).
 
 ---
 
 ## 2. Wishbone Gateway & Register Address Map
 
-The FPGA switch fabric decodes address ranges into Wishbone peripherals:
-
-| Address Range | Block | Architectural Purpose |
-| :--- | :--- | :--- |
-| `0x40000000 - 0x40000014` | **System ID & Central Timer** | Device ID (`0xABF10164`), Monotonic 64-bit nanosecond timer. |
-| `0x40000100 - 0x400001FF` | **IMU Auto-DMA Core** | Auto-DMA trigger config, SPI clock divisor, sample buffer. |
-| `0x40000200 - 0x400002FF` | **DShot Motor Core** | 4-channel motor pulse width registers (1000–2000 µs / DShot300). |
-| `0x40000300 - 0x40000310` | **PWM Receiver Decoder** | 4-channel input capture pulse width registers (1000–2000 µs). |
-| `0x40000400 - 0x400004FF` | **NeoPixel Core** | WS2812B RGB dynamic animation & color registers. |
+The address map is `[SPEC-FAB-04]` in `docs/SPECIFICATION.md`.
 
 ---
 
