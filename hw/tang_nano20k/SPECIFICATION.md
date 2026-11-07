@@ -7,7 +7,7 @@ this target runs the same `asp_top` fabric over a serial link instead of AXI.
 
 Section 1 is the A5E ↔ FPGA link and does not depend on the FPGA board (it also
 applies to the Trenz CYC1000 in
-[`docs/tier3_targets/hardware/CUBIE_A5E_CYC1000_INTEGRATION.md`](../../docs/tier3_targets/hardware/CUBIE_A5E_CYC1000_INTEGRATION.md)
+[`docs/tier3_targets/hardware/CUBIE_A5E_CYC1000_INTEGRATION.md`](https://github.com/tcmichals/AbstractX/blob/main/docs/tier3_targets/hardware/CUBIE_A5E_CYC1000_INTEGRATION.md) in AbstractX
 and the cubie-a5e Tang Primer 25K carrier). Section 2 is the Tang Nano 20K board.
 
 Each requirement lists how it is verified (a skill in `.agents/skills/`) and its

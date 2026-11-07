@@ -5,6 +5,9 @@ Date: 2026-10-04
 Status: Specified; RTL present; board validation pending
 Target Architecture: Xilinx Zynq-7000 (XC7Z020-CLG400-1 / CLG484C)  
 
+> Extracted from AbstractX. Software paths here (`targets/`, `sim/test_zynq_target.cpp`, `hw/zynq7000/testApps/`) are in the
+> [AbstractX](https://github.com/tcmichals/AbstractX) repository, not this one.
+
 ---
 
 ## 1. Architectural Philosophy: BRAM First, DDR When Capacity Requires It
@@ -24,7 +27,7 @@ Target Architecture: Xilinx Zynq-7000 (XC7Z020-CLG400-1 / CLG484C)
 
 The QMTECH Zynq-7020 platform implements FPGA hardware offload using the default
 BRAM packet profile. The cross-target execution model remains defined by
-[`targets/SPECIFICATION.md`](../../../targets/SPECIFICATION.md).
+[`targets/SPECIFICATION.md`](https://github.com/tcmichals/AbstractX/blob/main/targets/SPECIFICATION.md) in AbstractX.
 
 ```mermaid
 flowchart TB
