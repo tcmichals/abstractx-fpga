@@ -1,5 +1,6 @@
 # Copyright (C) 2026 Tim Michals
 # SPDX-License-Identifier: GPL-3.0-or-later
+# @verifies [SPEC-FAB-10] docs/SPECIFICATION.md
 
 import struct
 import cocotb
@@ -239,4 +240,25 @@ async def test_mem_wr_burst_execution(dut):
     assert written_map[0x4000020C] == 0x44444444
     dut._log.info("[SUCCESS] Multi-register burst write verified with 4 consecutive Wishbone writes!")
 
+
+@cocotb.test()
+async def test_one_completion_per_read_when_ready_starts_low(dut):
+    """Exactly one completion is accepted per MemRd, whatever tready does when it is offered."""
+    cocotb.start_soon(Clock(dut.clk, 10, unit="ns").start())
+    await reset(dut)
+    cocotb.start_soon(wb_slave_responder(dut, {0x40000000: SYS_VERSION}, max_cycles=5000))
+    for stall in (0, 1, 2, 3, 7):
+        dut.m_cpl_tready.value = 0 if stall else 1
+        rd = (TYPE_MEM_RD << 504) | (1 << 480) | (0x40000000 << 448) | (1 << 432)
+        await send_tlp(dut, rd)
+        accepted, waited = 0, 0
+        for _ in range(100):
+            await RisingEdge(dut.clk)
+            if dut.m_cpl_tvalid.value == 1:
+                waited += 1
+                if waited > stall:
+                    dut.m_cpl_tready.value = 1
+            if dut.m_cpl_tvalid.value == 1 and dut.m_cpl_tready.value == 1:
+                accepted += 1
+        assert accepted == 1, f"stall {stall}: {accepted} completions accepted"
 

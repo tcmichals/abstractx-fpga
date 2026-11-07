@@ -191,10 +191,12 @@ module asp_wishbone_master (
                     state <= ST_EMIT_CPLD;
                 end
 
+                // @impl [SPEC-FAB-10] docs/SPECIFICATION.md
                 ST_EMIT_CPLD: begin
-                    m_cpl_tvalid <= 1'b1;
-                    if (m_cpl_tready) begin
-                        state <= ST_IDLE;
+                    if (m_cpl_tvalid && m_cpl_tready) begin
+                        state <= ST_IDLE;          // the handshake clear above drops tvalid
+                    end else begin
+                        m_cpl_tvalid <= 1'b1;
                     end
                 end
 
