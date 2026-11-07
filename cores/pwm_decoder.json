@@ -1,0 +1,37 @@
+{
+  "module": "asp_pwm_decoder",
+  "files": [
+    "rtl/pwm/asp_pwm_decoder.sv"
+  ],
+  "desc": "RC PWM input capture, microseconds",
+  "pins": [
+    "i_pwm_pins"
+  ],
+  "regs": [
+    {
+      "name": "ctrl",
+      "offset": 0,
+      "access": "ro"
+    },
+    {
+      "name": "ch1",
+      "offset": 4,
+      "access": "ro"
+    },
+    {
+      "name": "ch2",
+      "offset": 8,
+      "access": "ro"
+    },
+    {
+      "name": "ch3",
+      "offset": 12,
+      "access": "ro"
+    },
+    {
+      "name": "ch4",
+      "offset": 16,
+      "access": "ro"
+    }
+  ]
+}

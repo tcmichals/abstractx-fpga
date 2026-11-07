@@ -1,0 +1,36 @@
+{
+  "top": "top_qmtech_zynq7020",
+  "transport": "axi",
+  "clock": "s_axi_aclk",
+  "reset": "s_axi_aresetn",
+  "clk_hz": 100000000,
+  "files": [
+    "hw/zynq7000/qmtech_zynq7020/rtl/top_qmtech_zynq7020.sv",
+    "rtl/asp_axi_lite_bridge.sv",
+    "rtl/asp_axis_fifo.sv",
+    "rtl/asp_router.sv",
+    "rtl/asp_wishbone_master.sv"
+  ],
+  "blocks": [
+    {
+      "core": "sys_regs",
+      "base": "0x40000000"
+    },
+    {
+      "core": "imu_auto_dma",
+      "base": "0x40000100"
+    },
+    {
+      "core": "dshot",
+      "base": "0x40000200"
+    },
+    {
+      "core": "uart",
+      "base": "0x40000500"
+    },
+    {
+      "core": "neopixel",
+      "base": "0x40000600"
+    }
+  ]
+}

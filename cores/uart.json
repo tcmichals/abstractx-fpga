@@ -1,0 +1,53 @@
+{
+  "module": "asp_uart_core",
+  "files": [
+    "rtl/serial/asp_uart_core.sv"
+  ],
+  "desc": "UART with FIFOs and a TLP stream on channel 0x05",
+  "stream": {
+    "channel": 5,
+    "direction": "both"
+  },
+  "regs": [
+    {
+      "name": "ctrl",
+      "offset": 0,
+      "access": "rw"
+    },
+    {
+      "name": "status",
+      "offset": 4,
+      "access": "ro"
+    },
+    {
+      "name": "baud_div",
+      "offset": 8,
+      "access": "rw"
+    },
+    {
+      "name": "fifo_count",
+      "offset": 12,
+      "access": "ro"
+    },
+    {
+      "name": "tx_data",
+      "offset": 16,
+      "access": "wo"
+    },
+    {
+      "name": "rx_data",
+      "offset": 20,
+      "access": "ro"
+    },
+    {
+      "name": "irq_status",
+      "offset": 24,
+      "access": "rw"
+    },
+    {
+      "name": "tlp_cfg",
+      "offset": 28,
+      "access": "rw"
+    }
+  ]
+}

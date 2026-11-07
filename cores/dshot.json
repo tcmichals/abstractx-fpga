@@ -1,0 +1,45 @@
+{
+  "module": "asp_dshot_core",
+  "files": [
+    "rtl/motor/asp_dshot_core.sv"
+  ],
+  "desc": "DShot and servo PWM outputs",
+  "params": {
+    "NUM_CHANNELS": 4
+  },
+  "pins": [
+    "o_motor_pins"
+  ],
+  "regs": [
+    {
+      "name": "ctrl",
+      "offset": 0,
+      "access": "rw"
+    },
+    {
+      "name": "enable",
+      "offset": 4,
+      "access": "rw"
+    },
+    {
+      "name": "throttle0",
+      "offset": 16,
+      "access": "rw"
+    },
+    {
+      "name": "throttle1",
+      "offset": 20,
+      "access": "rw"
+    },
+    {
+      "name": "throttle2",
+      "offset": 24,
+      "access": "rw"
+    },
+    {
+      "name": "throttle3",
+      "offset": 28,
+      "access": "rw"
+    }
+  ]
+}

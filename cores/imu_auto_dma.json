@@ -1,0 +1,43 @@
+{
+  "module": "asp_imu_auto_dma",
+  "files": [
+    "rtl/imu/asp_imu_auto_dma.sv"
+  ],
+  "desc": "IMU SPI master; DRDY-triggered TLP stream on channel 0x02",
+  "stream": {
+    "channel": 2,
+    "direction": "out"
+  },
+  "regs": [
+    {
+      "name": "ctrl",
+      "offset": 0,
+      "access": "rw"
+    },
+    {
+      "name": "addr",
+      "offset": 4,
+      "access": "rw"
+    },
+    {
+      "name": "len",
+      "offset": 8,
+      "access": "rw"
+    },
+    {
+      "name": "wdata",
+      "offset": 12,
+      "access": "rw"
+    },
+    {
+      "name": "rdata",
+      "offset": 16,
+      "access": "ro"
+    },
+    {
+      "name": "status",
+      "offset": 28,
+      "access": "rw"
+    }
+  ]
+}

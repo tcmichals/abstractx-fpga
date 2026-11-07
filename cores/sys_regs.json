@@ -1,0 +1,40 @@
+{
+  "module": "asp_sys_regs",
+  "files": [
+    "rtl/asp_sys_regs.sv"
+  ],
+  "desc": "ID, scratch, LEDs, timestamp",
+  "regs": [
+    {
+      "name": "id_rev",
+      "offset": 0,
+      "access": "ro"
+    },
+    {
+      "name": "vendor",
+      "offset": 4,
+      "access": "ro"
+    },
+    {
+      "name": "scratch",
+      "offset": 8,
+      "access": "rw"
+    },
+    {
+      "name": "led",
+      "offset": 12,
+      "access": "rw"
+    },
+    {
+      "name": "time_low",
+      "offset": 16,
+      "access": "ro",
+      "desc": "read first: latches time_high"
+    },
+    {
+      "name": "time_high",
+      "offset": 20,
+      "access": "ro"
+    }
+  ]
+}

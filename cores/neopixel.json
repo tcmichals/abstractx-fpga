@@ -1,0 +1,17 @@
+{
+  "module": "asp_neopixel_core",
+  "files": [
+    "rtl/led/asp_neopixel_core.sv"
+  ],
+  "desc": "WS2812B status LED",
+  "pins": [
+    "o_neopixel_pin"
+  ],
+  "regs": [
+    {
+      "name": "ctrl",
+      "offset": 0,
+      "access": "rw"
+    }
+  ]
+}
