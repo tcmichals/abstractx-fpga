@@ -6,5 +6,4 @@ build_hw/
 *.vcd
 .pytest_cache/
 .venv/
-uv.lock
 build/
