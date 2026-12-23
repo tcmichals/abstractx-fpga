@@ -9,9 +9,9 @@ GOWIN_PACK = $(TOOLS_DIR)/gowin_pack
 # Build directories
 BUILD_DIR = build_hw
 
-.PHONY: all tang9k clean primer20k tang_nano20k tang_nano20k_fit
+.PHONY: all tang9k clean primer20k primer25k tang_nano20k tang_nano20k_fit
 
-all: tang9k primer20k tang_nano20k
+all: tang9k primer20k primer25k tang_nano20k
 
 # --- Tang Nano 9K ---
 T9_FAMILY = GW1N-9
@@ -95,6 +95,33 @@ $(BUILD_DIR)/tang_nano20k_fit_pnr.json: $(BUILD_DIR)/tang_nano20k.json hw/tang_n
 		--freq 27 \
 		--vopt family=$(TN20_FAMILY) \
 		--vopt cst=hw/tang_nano20k/tang_nano20k_fitonly.cst
+
+# --- Tang Primer 25K, the Cubie A7Z's motor and RC board ([SPEC-TP25K-01]) ---
+# @impl [SPEC-TP25K-01] hw/primer25k/SPECIFICATION.md
+TP25_FAMILY = GW5A-25A
+TP25_DEVICE = GW5A-LV25MG121NES
+TP25_RTL = $(wildcard rtl/*.sv rtl/*/*.sv)
+
+primer25k: $(BUILD_DIR)/primer25k.fs
+
+$(BUILD_DIR)/primer25k.json: hw/primer25k/top_primer25k.sv hw/common/gowin_synth.tcl $(TP25_RTL)
+	mkdir -p $(BUILD_DIR)
+	TOP_MODULE=top_primer25k \
+	BOARD_TOP_FILE=hw/primer25k/top_primer25k.sv \
+	OUTPUT_JSON=$@ \
+	GOWIN_FLAGS="-family gw5a -nolutram" \
+	$(YOSYS) -p "tcl hw/common/gowin_synth.tcl"
+
+$(BUILD_DIR)/primer25k_pnr.json: $(BUILD_DIR)/primer25k.json hw/primer25k/primer25k.cst
+	$(NEXTPNR) --device $(TP25_DEVICE) \
+		--json $< \
+		--write $@ \
+		--freq 50 \
+		--vopt cst=hw/primer25k/primer25k.cst \
+		--vopt sspi_as_gpio
+
+$(BUILD_DIR)/primer25k.fs: $(BUILD_DIR)/primer25k_pnr.json
+	$(GOWIN_PACK) --sspi_as_gpio --cpu_as_gpio --ready_as_gpio -d $(TP25_FAMILY) -o $@ $<
 
 clean:
 	rm -rf $(BUILD_DIR)

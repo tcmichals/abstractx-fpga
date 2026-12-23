@@ -22,6 +22,9 @@ Order is the current plan. Nothing here has run on a board yet.
 - [ ] Inherited `@verifies [SPEC-FPGA-CLK-01]` tags (3) name none of its `@impl` sites.
 
 ## Next: fit and boards
+- [ ] Primer 25K (`[SPEC-TP25K-02]`): check pin 1 of each PMOD on the dock, then load the bitstream and read the ID register `0xABF10164` over SPI from the A7Z.
+- [ ] Primer 25K: measure the motor pins before and while the bitstream loads. No ESC until then.
+- [ ] `[SPEC-FAB-11]`: owner to confirm the 20 ms motor timeout.
 - [ ] `hw/tang9k/tang9k.cst`: Gowin refuses it, because bank 3 is 1.8 V but `i_reset_n` asks for `LVCMOS33`. No real 9K bitstream until this is fixed.
 - [ ] Rerun Gowin fit on the 9K after the Wishbone master fix; the recorded runs predate it and had the pin settings stripped.
 - [ ] Fit on every other board (20K, Primer 20K, CYC1000, QMTECH).

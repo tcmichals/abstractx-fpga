@@ -12,6 +12,7 @@ add_cocotb_test(sim-test-axi-lite     asp_axi_lite_bridge    test_asp_axi_lite_b
 add_cocotb_test(sim-test-dshot-27m    asp_dshot_core    test_asp_dshot_core_cocotb    "SIM_PARAMS=-GNUM_CHANNELS=1 -GCLK_FREQ_HZ=27000000")
 add_cocotb_test(sim-test-dshot-12m    asp_dshot_core    test_asp_dshot_core_cocotb    "SIM_PARAMS=-GNUM_CHANNELS=1 -GCLK_FREQ_HZ=12000000")
 add_cocotb_test(sim-test-dshot-50m    asp_dshot_core    test_asp_dshot_core_cocotb    "SIM_PARAMS=-GNUM_CHANNELS=1")
+add_cocotb_test(sim-test-dshot-timeout asp_dshot_core  test_asp_dshot_timeout_cocotb "SIM_PARAMS=-GNUM_CHANNELS=2 -GTIMEOUT_MS=4 -GCLK_FREQ_HZ=12000000")
 add_cocotb_test(sim-test-neopixel-27m asp_neopixel_core test_asp_neopixel_core_cocotb SIM_PARAMS=-GCLK_FREQ_HZ=27000000)
 add_cocotb_test(sim-test-neopixel-12m asp_neopixel_core test_asp_neopixel_core_cocotb SIM_PARAMS=-GCLK_FREQ_HZ=12000000)
 add_cocotb_test(sim-test-neopixel-50m asp_neopixel_core test_asp_neopixel_core_cocotb)

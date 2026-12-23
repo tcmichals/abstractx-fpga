@@ -61,6 +61,19 @@ def test_dshot_frame_at_the_motor_pin(host):
     assert frame == (v12 << 4) | ((v12 ^ (v12 >> 4) ^ (v12 >> 8)) & 0xF), f"{frame:#06x}"
 
 
+def test_motors_stop_20_ms_after_the_last_command(host):
+    """@verifies [SPEC-FAB-11] docs/SPECIFICATION.md: the default timeout, in the whole design."""
+    ms = host.sim.clk_hz // 1000
+    host.write("dshot.throttle0", 1046)
+    host.write("dshot.enable", 1)
+    host.sim.step(18 * ms)
+    assert host.read("dshot.throttle0") == 1046 and not host.read("dshot.timed_out") & 1
+    host.sim.step(3 * ms)
+    assert host.read("dshot.throttle0") == 0 and host.read("dshot.timed_out") & 1
+    host.write("dshot.throttle0", 500)
+    assert host.read("dshot.throttle0") == 500 and not host.read("dshot.timed_out") & 1
+
+
 def test_steady_state_1000_register_round_trips(host):
     for i in range(1000):
         v = (i * 0x9E3779B1) & 0xFFFFFFFF

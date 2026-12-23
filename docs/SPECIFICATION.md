@@ -73,6 +73,19 @@ flowchart TB
 * **Verified by**: `cocotb-regression`
 * **Implementation Target**: `tools/run_cocotb.py`, `sim/cocotb/Makefile`, `sim/CMakeLists.txt`
 
+### `[SPEC-FAB-11]` Motors Stop When Commands Stop
+* **Requirement**: each DShot channel has its own timeout, `TIMEOUT_MS`, 20 ms by default. A channel whose throttle register was not written for
+  that long gets throttle 0. The last frame with the old throttle starts at most `TIMEOUT_MS` after the last write; frames of 0 follow
+  while the channel is enabled, so the ESC keeps its signal.
+* **Requirement**: only a write to that channel's throttle register counts. Reads, writes to other channels and other link traffic do not. The host
+  cannot turn the timeout off or change it.
+* **Requirement**: register `0x08` (read only) has one bit per channel, 1 while the channel is timed out. The next throttle write clears it, and the
+  channel runs again. A timed-out channel never returns to its old throttle by itself.
+* **Why**: the core repeated the last throttle at 1 kHz for ever, so a host that crashed left the motors running (found by reading, 2026-12-23;
+  flight `[SPEC-FLIGHT-13]` requires the stop). 20 ms is 20 missed cycles of a 1 kHz loop. The value is a proposal, not yet confirmed by the owner.
+* **Verified by**: `cocotb-regression`, `host-tests`
+* **Implementation Target**: `rtl/motor/asp_dshot_core.sv`
+
 ## 2. Simulator and Studio
 
 ```mermaid

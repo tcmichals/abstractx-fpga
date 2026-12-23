@@ -40,7 +40,7 @@ Addresses are offsets from `0x40000000`.
 | :--- | :--- | :--- | :--- | :--- |
 | `0x000` | System registers | `rtl/asp_sys_regs.sv` | yes | yes, SPI and AXI |
 | `0x100` | IMU auto-DMA | `rtl/imu/asp_imu_auto_dma.sv` | yes | not yet |
-| `0x200` | DShot motors | `rtl/motor/asp_dshot_core.sv` | yes | yes, frame decoded at the pin, SPI and AXI |
+| `0x200` | DShot motors | `rtl/motor/asp_dshot_core.sv` | yes | yes, frame decoded at the pin, stops 20 ms after the last command, SPI and AXI |
 | `0x300` | PWM decoder | `rtl/pwm/asp_pwm_decoder.sv` | **no** | not yet |
 | `0x400` | DShot / serial pin mux | planned | | |
 | `0x500` | UART | `rtl/serial/asp_uart_core.sv` | **no** | not yet |

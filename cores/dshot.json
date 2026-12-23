@@ -22,6 +22,11 @@
       "access": "rw"
     },
     {
+      "name": "timed_out",
+      "offset": 8,
+      "access": "ro"
+    },
+    {
       "name": "throttle0",
       "offset": 16,
       "access": "rw"

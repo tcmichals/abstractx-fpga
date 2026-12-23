@@ -14,7 +14,8 @@
 
 module asp_dshot_core #(
     parameter int CLK_FREQ_HZ = 50_000_000,
-    parameter int NUM_CHANNELS = 8
+    parameter int NUM_CHANNELS = 8,
+    parameter int TIMEOUT_MS   = 20    // [SPEC-FAB-11]; 1..255
 ) (
     input  wire        clk,
     input  wire        rst_n,
@@ -35,11 +36,17 @@ module asp_dshot_core #(
     // Register Map:
     // 0x40000200: Motor Control / Protocol Select (0=DShot600, 1=DShot300, 2=DShot150, 3=PWM)
     // 0x40000204: Motor Enable Mask (Bit 0..7)
+    // 0x40000208: Timed-out channels (read only, bit 0..7)
     // 0x40000210..0x4000022C: Throttle Values (Ch 0..7, 11-bit throttle 0..2047)
 
     logic [31:0] reg_ctrl;
     logic [31:0] reg_enable;
     logic [15:0] throttle_val [0:NUM_CHANNELS-1];
+
+    // Milliseconds since the last throttle write, per channel.
+    // @impl [SPEC-FAB-11] docs/SPECIFICATION.md
+    logic [7:0]              age [0:NUM_CHANNELS-1];
+    logic [NUM_CHANNELS-1:0] timed_out;
 
     // DShot600 timing derived from the real clock, rounded to the nearest clock
     // (at 50 MHz: 83 / 31 / 62; at 27 MHz: 45 / 17 / 34).
@@ -79,9 +86,24 @@ module asp_dshot_core #(
             reg_enable <= 32'd0;
             wb_ack     <= 1'b0;
             wb_data_o  <= 32'd0;
-            for (int i = 0; i < NUM_CHANNELS; i++) throttle_val[i] <= 16'd0;
+            timed_out  <= '1;            // no command yet
+            for (int i = 0; i < NUM_CHANNELS; i++) begin
+                throttle_val[i] <= 16'd0;
+                age[i]          <= 8'd0;
+            end
         end else begin
             wb_ack <= 1'b0;
+            if (frame_tick) begin
+                for (int i = 0; i < NUM_CHANNELS; i++) begin
+                    if (age[i] >= 8'(TIMEOUT_MS - 1)) begin
+                        throttle_val[i] <= 16'd0;
+                        timed_out[i]    <= 1'b1;
+                    end else begin
+                        age[i] <= age[i] + 8'd1;
+                    end
+                end
+            end
+            // A write in the same clock wins over the timeout.
             if (wb_cyc && wb_stb && !wb_ack) begin
                 wb_ack <= 1'b1;
                 if (wb_we) begin
@@ -91,12 +113,16 @@ module asp_dshot_core #(
                         reg_enable <= wb_data_i;
                     end else if (wb_addr[7:0] >= 8'h10 && wb_addr[7:0] < 8'h10 + (NUM_CHANNELS * 4)) begin
                         throttle_val[(wb_addr[7:0] - 8'h10) >> 2] <= wb_data_i[15:0];
+                        age[(wb_addr[7:0] - 8'h10) >> 2]          <= 8'd0;
+                        timed_out[(wb_addr[7:0] - 8'h10) >> 2]    <= 1'b0;
                     end
                 end else begin
                     if (wb_addr[7:0] == 8'h00) begin
                         wb_data_o <= reg_ctrl;
                     end else if (wb_addr[7:0] == 8'h04) begin
                         wb_data_o <= reg_enable;
+                    end else if (wb_addr[7:0] == 8'h08) begin
+                        wb_data_o <= 32'(timed_out);
                     end else if (wb_addr[7:0] >= 8'h10 && wb_addr[7:0] < 8'h10 + (NUM_CHANNELS * 4)) begin
                         wb_data_o <= {16'd0, throttle_val[(wb_addr[7:0] - 8'h10) >> 2]};
                     end else begin

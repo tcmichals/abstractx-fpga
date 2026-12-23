@@ -1,0 +1,56 @@
+// Tang Primer 25K (GW5A-LV25MG121NES) on its dock. Pin table and sources: SPECIFICATION.md
+// @impl [SPEC-TP25K-02] hw/primer25k/SPECIFICATION.md
+IO_LOC "i_clk" E2;
+IO_PORT "i_clk" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+
+// J4: link to the A7Z
+IO_LOC "i_spi_cs_n" G11;
+IO_PORT "i_spi_cs_n" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+IO_LOC "io_spi_io0" D11;
+IO_PORT "io_spi_io0" IO_TYPE=LVCMOS33 PULL_MODE=DOWN DRIVE=8;
+IO_LOC "io_spi_io1" B11;
+IO_PORT "io_spi_io1" IO_TYPE=LVCMOS33 PULL_MODE=DOWN DRIVE=8;
+IO_LOC "i_spi_sclk" C11;
+IO_PORT "i_spi_sclk" IO_TYPE=LVCMOS33 PULL_MODE=DOWN;
+IO_LOC "o_int_req" G10;
+IO_PORT "o_int_req" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
+IO_LOC "o_debug_pins[0]" D10;
+IO_PORT "o_debug_pins[0]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
+IO_LOC "o_debug_pins[1]" B10;
+IO_PORT "o_debug_pins[1]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
+IO_LOC "o_debug_pins[2]" C10;
+IO_PORT "o_debug_pins[2]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
+
+// J5: outputs and UART
+IO_LOC "o_motor_pins[0]" A11;
+IO_PORT "o_motor_pins[0]" IO_TYPE=LVCMOS33 PULL_MODE=DOWN DRIVE=8;
+IO_LOC "o_motor_pins[1]" E11;
+IO_PORT "o_motor_pins[1]" IO_TYPE=LVCMOS33 PULL_MODE=DOWN DRIVE=8;
+IO_LOC "o_motor_pins[2]" K11;
+IO_PORT "o_motor_pins[2]" IO_TYPE=LVCMOS33 PULL_MODE=DOWN DRIVE=8;
+IO_LOC "o_motor_pins[3]" L5;
+IO_PORT "o_motor_pins[3]" IO_TYPE=LVCMOS33 PULL_MODE=DOWN DRIVE=8;
+IO_LOC "o_neopixel_pin" A10;
+IO_PORT "o_neopixel_pin" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
+IO_LOC "o_uart_tx" E10;
+IO_PORT "o_uart_tx" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
+IO_LOC "i_uart_rx" L11;
+IO_PORT "i_uart_rx" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+
+// J6: RC PWM inputs
+IO_LOC "i_pwm_pins[0]" F5;
+IO_PORT "i_pwm_pins[0]" IO_TYPE=LVCMOS33 PULL_MODE=DOWN;
+IO_LOC "i_pwm_pins[1]" G7;
+IO_PORT "i_pwm_pins[1]" IO_TYPE=LVCMOS33 PULL_MODE=DOWN;
+IO_LOC "i_pwm_pins[2]" H8;
+IO_PORT "i_pwm_pins[2]" IO_TYPE=LVCMOS33 PULL_MODE=DOWN;
+IO_LOC "i_pwm_pins[3]" H5;
+IO_PORT "i_pwm_pins[3]" IO_TYPE=LVCMOS33 PULL_MODE=DOWN;
+IO_LOC "i_pwm_pins[4]" G5;
+IO_PORT "i_pwm_pins[4]" IO_TYPE=LVCMOS33 PULL_MODE=DOWN;
+IO_LOC "i_pwm_pins[5]" G8;
+IO_PORT "i_pwm_pins[5]" IO_TYPE=LVCMOS33 PULL_MODE=DOWN;
+
+// Dock READY LED
+IO_LOC "o_led" E8;
+IO_PORT "o_led" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;

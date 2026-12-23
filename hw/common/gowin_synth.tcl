@@ -28,5 +28,8 @@ read_verilog -sv $::env(BOARD_TOP_FILE)
 hierarchy -top $::env(TOP_MODULE)
 
 # High-level synthesis
-synth_gowin -top $::env(TOP_MODULE) -json $::env(OUTPUT_JSON) -nowidelut
+# GOWIN_FLAGS: extra options of one board, e.g. "-family gw5a"
+set extra {}
+if {[info exists ::env(GOWIN_FLAGS)]} { set extra $::env(GOWIN_FLAGS) }
+synth_gowin -top $::env(TOP_MODULE) -json $::env(OUTPUT_JSON) -nowidelut {*}$extra
 

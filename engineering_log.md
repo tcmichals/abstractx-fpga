@@ -38,3 +38,17 @@
 * **Which check should have caught it**: `test_cpld_backpressure` stalls `tready` but only checks that `tvalid` holds, not how many are accepted. Host code matching on tags hid it. Now a test counts handshakes.
 * **Shown**: the new cocotb test and the host test both fail on the old RTL and pass on the new.
 
+
+## 2026-12-23: Motors kept the last throttle when the host stopped
+
+* **Category**: `product-bug`
+* **Found by**: reading `asp_dshot_core` for the A7Z board (flight `[SPEC-FLIGHT-13]`). The core sent the last throttle at 1 kHz for ever.
+* **Which check should have caught it**: none; no requirement asked for a stop. Now `[SPEC-FAB-11]`, a timeout per channel.
+* **Shown**: `test_asp_dshot_timeout_cocotb` fails with the timeout disabled ("ran past the timeout") and passes with it.
+  `tests/test_host.py` checks the 20 ms default in the whole design, over SPI and AXI.
+
+## 2026-12-23: First Tang Primer 25K build
+
+* **Category**: `hardware-fact`
+* **What**: `make -f hw/Makefile primer25k` gives a bitstream; sizes and Fmax are in `[SPEC-TP25K-03]`. No board has run it.
+* **Sources disagree** on the dock buttons: Sipeed's examples use them active high, LiteX-Boards active low. The design uses a power-on reset instead.
