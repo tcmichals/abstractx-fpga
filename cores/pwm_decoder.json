@@ -32,6 +32,16 @@
       "name": "ch4",
       "offset": 16,
       "access": "ro"
+    },
+    {
+      "name": "ch5",
+      "offset": 20,
+      "access": "ro"
+    },
+    {
+      "name": "ch6",
+      "offset": 24,
+      "access": "ro"
     }
   ]
 }

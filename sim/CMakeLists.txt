@@ -16,3 +16,4 @@ add_cocotb_test(sim-test-dshot-timeout asp_dshot_core  test_asp_dshot_timeout_co
 add_cocotb_test(sim-test-neopixel-27m asp_neopixel_core test_asp_neopixel_core_cocotb SIM_PARAMS=-GCLK_FREQ_HZ=27000000)
 add_cocotb_test(sim-test-neopixel-12m asp_neopixel_core test_asp_neopixel_core_cocotb SIM_PARAMS=-GCLK_FREQ_HZ=12000000)
 add_cocotb_test(sim-test-neopixel-50m asp_neopixel_core test_asp_neopixel_core_cocotb)
+add_cocotb_test(sim-test-pwm-decoder  asp_pwm_decoder   test_asp_pwm_decoder_cocotb "SIM_PARAMS=-GNUM_CHANNELS=6 -GCLK_FREQ_HZ=2000000")

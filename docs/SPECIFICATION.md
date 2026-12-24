@@ -86,6 +86,16 @@ flowchart TB
 * **Verified by**: `cocotb-regression`, `host-tests`
 * **Implementation Target**: `rtl/motor/asp_dshot_core.sv`
 
+### `[SPEC-FAB-12]` RC PWM Decoder
+* **Requirement**: register `0x04 * n` holds channel n, for every n from 1 to `NUM_CHANNELS`: pulse width in microseconds in the low half, error in the
+  high half, 0 when valid. A channel the build does not have reads 0.
+* **Requirement**: a dead signal never reads as valid. No signal since reset, or the line low for 50 ms: `0xC000`. The line high for more than 2,600 us:
+  `0x8000`, set while it is still high. A pulse under 750 us: `0x4000`. The next good pulse clears the error.
+* **Why**: channels 5 and 6 (arm and mode) read 0; a line stuck high kept the last good value for ever; and 20 ms low counted as lost, which a receiver
+  with 22 ms frames reaches in every frame (tests written first, all failed, 2026-12-23). 50 ms is a proposal, not yet confirmed by the owner.
+* **Verified by**: `cocotb-regression`
+* **Implementation Target**: `rtl/pwm/asp_pwm_decoder.sv`
+
 ## 2. Simulator and Studio
 
 ```mermaid

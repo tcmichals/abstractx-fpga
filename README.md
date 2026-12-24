@@ -41,7 +41,7 @@ Addresses are offsets from `0x40000000`.
 | `0x000` | System registers | `rtl/asp_sys_regs.sv` | yes | yes, SPI and AXI |
 | `0x100` | IMU auto-DMA | `rtl/imu/asp_imu_auto_dma.sv` | yes | not yet |
 | `0x200` | DShot motors | `rtl/motor/asp_dshot_core.sv` | yes | yes, frame decoded at the pin, stops 20 ms after the last command, SPI and AXI |
-| `0x300` | PWM decoder | `rtl/pwm/asp_pwm_decoder.sv` | **no** | not yet |
+| `0x300` | PWM decoder | `rtl/pwm/asp_pwm_decoder.sv` | yes | not yet |
 | `0x400` | DShot / serial pin mux | planned | | |
 | `0x500` | UART | `rtl/serial/asp_uart_core.sv` | **no** | not yet |
 | `0x600` | NeoPixel | `rtl/led/asp_neopixel_core.sv` | yes | not yet |
@@ -97,7 +97,8 @@ Write the requirement, the RTL, a cocotb test and a core JSON file. The steps ar
 | `tools/` | Test runner and SpecTrace (requirement tracing) |
 | `docs/` | Specifications |
 
-Board tops exist for Tang Nano 9K and 20K, Tang Primer 20K, CYC1000 and QMTECH Zynq-7020.
+Board tops exist for Tang Nano 9K and 20K, Tang Primer 20K and 25K, CYC1000 and QMTECH Zynq-7020.
+[hw/primer25k/CARRIER.md](hw/primer25k/CARRIER.md) has the pin map for a carrier board with the Primer 25K core module.
 `hw/tang9k/tang9k.cst` does not currently pass Gowin's checks, see [TODO.md](TODO.md).
 
 ## Documents

@@ -3,19 +3,19 @@
 //
 // AbstractX Wishbone PWM Receiver Decoder & Input Capture IP Core (`asp_pwm_decoder.sv`)
 // Mapped to TLP Wishbone BAR Address: 0x40000300
+// @impl [SPEC-FAB-12] docs/SPECIFICATION.md
 //
 // Register Map (Read-Only, 32-bit word-aligned):
 //   0x40000300: CTRL / Status [31:16]=ID (0x0001), [15:8]=NUM_CH, [7:0]=Ready Flags
 //   0x40000304: CH1 Pulse Width [15:0] (microseconds) + Error Flags [31:16]
 //   0x40000308: CH2 Pulse Width [15:0] (microseconds) + Error Flags [31:16]
-//   0x4000030C: CH3 Pulse Width [15:0] (microseconds) + Error Flags [31:16]
-//   0x40000310: CH4 Pulse Width [15:0] (microseconds) + Error Flags [31:16]
+//   ... one word per channel up to NUM_CHANNELS (CH6 at 0x40000318)
 //
 // Architecture:
 // - Shared 1MHz global timebase counter for microsecond precision.
 // - 2-stage anti-metastability input synchronizer per channel.
 // - Rising/falling edge timestamp capture with pulse width calculation.
-// - Guard interval bounds (750us - 2600us) & 20ms loss-of-signal timeout detection.
+// - Guard interval bounds (750us - 2600us); a line low for 50 ms or high past 2600us is an error.
 
 `default_nettype none
 
@@ -70,10 +70,10 @@ module asp_pwm_decoder #(
     // -----------------------------------------------------------------
     localparam logic [15:0] GUARD_TIME_ON_MIN  = 16'd750;   // Min valid RC pulse (750us)
     localparam logic [15:0] GUARD_TIME_ON_MAX  = 16'd2600;  // Max valid RC pulse (2600us)
-    localparam logic [15:0] GUARD_TIME_OFF_MAX = 16'd20000; // 20ms loss-of-signal timeout
+    localparam logic [15:0] GUARD_TIME_OFF_MAX = 16'd50000; // loss of signal: two missed frames of a 22 ms receiver
 
     localparam logic [15:0] GUARD_ERROR_SHORT  = 16'h4000;  // Pulse too short (<750us)
-    localparam logic [15:0] GUARD_ERROR_HIGH   = 16'h8000;  // Pulse too long (>2600us)
+    localparam logic [15:0] GUARD_ERROR_HIGH   = 16'h8000;  // Pulse too long (>2600us), or line stuck high
     localparam logic [15:0] GUARD_ERROR_LOW    = 16'hC000;  // Loss of signal timeout
 
     logic [NUM_CHANNELS-1:0] pwm_ready_flags;
@@ -127,7 +127,16 @@ module asp_pwm_decoder #(
                         end
                     end
 
-                    // Loss of signal timeout logic (20ms without rising edge)
+                    // Still high past the longest pulse: report it now, not at a falling edge that may never
+                    // come, and drop the measurement so the wrapped timer cannot make it look valid.
+                    if (tick_1us && measuring && sync == 2'b11 &&
+                        (global_timer - start_time) > GUARD_TIME_ON_MAX) begin
+                        measuring          <= 1'b0;
+                        pwm_ready_flags[i] <= 1'b1;
+                        pwm_values[i]      <= {GUARD_ERROR_HIGH, GUARD_TIME_ON_MAX};
+                    end
+
+                    // Loss of signal timeout logic (no rising edge for GUARD_TIME_OFF_MAX)
                     if (tick_1us) begin
                         if (sync[1] == 1'b0) begin
                             if (off_timer < GUARD_TIME_OFF_MAX) begin
@@ -162,8 +171,8 @@ module asp_pwm_decoder #(
                 if (reg_offset == 5'h00) begin
                     // CTRL / Status Register: [31:16]=ID, [15:8]=NUM_CHANNELS, [7:0]=Ready Flags
                     wb_dat_o <= {16'h0001, 8'(NUM_CHANNELS), 8'(pwm_ready_flags)};
-                end else if (reg_offset >= 5'h01 && reg_offset <= 5'h04) begin
-                    // Read Channel 1..4 Measured Pulse Width
+                end else begin
+                    // Channel 1..NUM_CHANNELS measured pulse width; 0 past the last one
                     int ch_idx;
                     ch_idx = int'(reg_offset) - 1;
                     if (ch_idx < NUM_CHANNELS) begin
@@ -171,8 +180,6 @@ module asp_pwm_decoder #(
                     end else begin
                         wb_dat_o <= 32'h0;
                     end
-                end else begin
-                    wb_dat_o <= 32'h0;
                 end
             end
         end

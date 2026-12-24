@@ -39,6 +39,15 @@
 * **Shown**: the new cocotb test and the host test both fail on the old RTL and pass on the new.
 
 
+## 2026-12-23: PWM decoder: channels 5 and 6 unreadable, a line stuck high kept its last value
+
+* RC channels 5 and 6 could not be read by the host, and a line that stuck high kept reporting its last pulse. The signal-lost time was
+  20 ms, which is one normal RC frame, so a good receiver could be called lost.
+* Now every channel is readable, a line stuck high reads `0x8000` (no signal) at once, and the lost time is 50 ms (`[SPEC-FAB-12]`, to be
+  confirmed by the owner).
+* Evidence: new `sim/cocotb/test_asp_pwm_decoder_cocotb.py`: 4 of 6 tests failed on the old RTL, 6 of 6 pass; all 18 cocotb targets and
+  the 19 whole-design tests pass (Verilator). Not fitted or loaded on a board.
+
 ## 2026-12-23: Motors kept the last throttle when the host stopped
 
 * **Category**: `product-bug`

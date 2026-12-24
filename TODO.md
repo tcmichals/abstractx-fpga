@@ -15,7 +15,6 @@ Order is the current plan. Nothing here has run on a board yet.
 
 ## Next: test gaps
 - [ ] `asp_uart_core`: no cocotb test of its own.
-- [ ] `asp_pwm_decoder`: no cocotb test of its own.
 - [ ] `asp_axi_dma`: no test.
 - [ ] `asp_ila_trace`: no test.
 - [ ] NeoPixel, UART and PWM through the Python host, over both transports.
@@ -25,6 +24,7 @@ Order is the current plan. Nothing here has run on a board yet.
 - [ ] Primer 25K (`[SPEC-TP25K-02]`): check pin 1 of each PMOD on the dock, then load the bitstream and read the ID register `0xABF10164` over SPI from the A7Z.
 - [ ] Primer 25K: measure the motor pins before and while the bitstream loads. No ESC until then.
 - [ ] `[SPEC-FAB-11]`: owner to confirm the 20 ms motor timeout.
+- [ ] `[SPEC-FAB-12]`: owner to confirm 50 ms for a lost RC signal. Fit the changed decoder on the Primer 25K.
 - [ ] `hw/tang9k/tang9k.cst`: Gowin refuses it, because bank 3 is 1.8 V but `i_reset_n` asks for `LVCMOS33`. No real 9K bitstream until this is fixed.
 - [ ] Rerun Gowin fit on the 9K after the Wishbone master fix; the recorded runs predate it and had the pin settings stripped.
 - [ ] Fit on every other board (20K, Primer 20K, CYC1000, QMTECH).
