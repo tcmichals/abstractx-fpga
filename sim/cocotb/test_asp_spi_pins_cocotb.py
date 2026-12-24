@@ -54,6 +54,7 @@ async def read(dut, cmd, nbytes, phase_ps, spike_ps=0):
         dut.i_sclk.value = 0
         if spike_ps and i >= turn:                  # as seen on the bench when IO0 and IO1 rise together
             cocotb.start_soon(spike(dut, spike_ps))
+    assert driven(dut) == (0, 0), "FPGA still drives when the host's clock has stopped"
     await Timer(HALF_PS, unit="ps")
     dut.i_cs_n.value = 1
     await Timer(200_000, unit="ps")
@@ -62,6 +63,7 @@ async def read(dut, cmd, nbytes, phase_ps, spike_ps=0):
 
 
 @cocotb.test()
+# @rule DSPI-7 TURN-1 TURN-2
 async def test_reads_at_the_pins(dut):
     cocotb.start_soon(Clock(dut.clk, 9_260, unit="ps").start())
     await reset(dut)
@@ -79,6 +81,7 @@ async def test_reads_at_the_pins(dut):
 
 
 @cocotb.test()
+# @rule CS-1
 async def test_cs_spikes_do_not_end_a_read(dut):
     cocotb.start_soon(Clock(dut.clk, 9_260, unit="ps").start())
     await reset(dut)

@@ -1,5 +1,7 @@
 # Cubie A5E + Sipeed Tang Nano 20K — FPGA Test Target Specification
 
+[All documents](../../README.md#documents)
+
 **Role.** The Tang Nano 20K is the small FPGA used to test the AbstractX FPGA path
 with the Radxa Cubie A5E on the bench. The **QMTech Zynq-7020 is the full
 AbstractX platform** ([`hw/zynq7000/qmtech_zynq7020/SPECIFICATION.md`](../zynq7000/qmtech_zynq7020/SPECIFICATION.md));

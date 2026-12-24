@@ -38,6 +38,7 @@ module asp_router (
     output logic [511:0] m_egr_tdata,
     output logic         m_egr_tvalid,
     input  wire          m_egr_tready,
+    output logic [7:0]   o_egr_count,      // packets waiting for the host
 
     // Egress Inputs from Peripherals
     input  wire [511:0]  s_wb_cpl_tdata,   // Wishbone CplD TLP
@@ -92,6 +93,20 @@ module asp_router (
         endcase
     end
 
+    // @rule LINK-4
+    // The arbiter's choice goes into a queue at once: a packet of higher priority that arrives while the host
+    // reads must not replace the one being read.
+    // @impl [SPEC-FAB-14] docs/SPECIFICATION.md
+    logic [511:0] arb_tdata;
+    logic         arb_tvalid;
+    logic         arb_tready;
+    asp_tlp_fifo u_egress_fifo (
+        .clk(clk), .rst_n(rst_n),
+        .s_tdata(arb_tdata), .s_tvalid(arb_tvalid), .s_tready(arb_tready),
+        .m_tdata(m_egr_tdata), .m_tvalid(m_egr_tvalid), .m_tready(m_egr_tready),
+        .o_count(o_egr_count)
+    );
+
     // Egress Mux Arbitration (Fixed Priority: Control CplD > IMU Telemetry > Serial ESC > PIO Stream)
     always_comb begin
         s_wb_cpl_tready     = 1'b0;
@@ -100,24 +115,24 @@ module asp_router (
         s_pio_stream_tready = 1'b0;
 
         if (s_wb_cpl_tvalid) begin
-            m_egr_tdata     = s_wb_cpl_tdata;
-            m_egr_tvalid    = 1'b1;
-            s_wb_cpl_tready = m_egr_tready;
+            arb_tdata     = s_wb_cpl_tdata;
+            arb_tvalid    = 1'b1;
+            s_wb_cpl_tready = arb_tready;
         end else if (s_imu_stream_tvalid) begin
-            m_egr_tdata         = s_imu_stream_tdata;
-            m_egr_tvalid        = 1'b1;
-            s_imu_stream_tready = m_egr_tready;
+            arb_tdata         = s_imu_stream_tdata;
+            arb_tvalid        = 1'b1;
+            s_imu_stream_tready = arb_tready;
         end else if (s_esc_stream_tvalid) begin
-            m_egr_tdata         = s_esc_stream_tdata;
-            m_egr_tvalid        = 1'b1;
-            s_esc_stream_tready = m_egr_tready;
+            arb_tdata         = s_esc_stream_tdata;
+            arb_tvalid        = 1'b1;
+            s_esc_stream_tready = arb_tready;
         end else if (s_pio_stream_tvalid) begin
-            m_egr_tdata         = s_pio_stream_tdata;
-            m_egr_tvalid        = 1'b1;
-            s_pio_stream_tready = m_egr_tready;
+            arb_tdata         = s_pio_stream_tdata;
+            arb_tvalid        = 1'b1;
+            s_pio_stream_tready = arb_tready;
         end else begin
-            m_egr_tdata  = 512'd0;
-            m_egr_tvalid = 1'b0;
+            arb_tdata  = 512'd0;
+            arb_tvalid = 1'b0;
         end
     end
 
@@ -135,7 +150,7 @@ module asp_router (
     // Invariant: Fixed priority egress arbitration guarantees Control CplD preemption
     property p_egress_priority_control;
         @(posedge clk) disable iff (!rst_n)
-        s_wb_cpl_tvalid |-> (m_egr_tvalid && (m_egr_tdata == s_wb_cpl_tdata));
+        s_wb_cpl_tvalid |-> (arb_tvalid && (arb_tdata == s_wb_cpl_tdata));
     endproperty
     assert property (p_egress_priority_control)
         else $error("[SVA-ROUTER-02] Egress arbiter failed to prioritize Control CplD!");

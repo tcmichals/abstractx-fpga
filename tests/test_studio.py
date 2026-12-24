@@ -3,7 +3,7 @@
 """Clicks the real studio window, without a display, on the simulated RTL.
 
 @verifies [SPEC-FAB-07] docs/SPECIFICATION.md
-@verifies [SPEC-FAB-13] docs/SPECIFICATION.md
+@verifies [SPEC-FAB-13] docs/SPECIFICATION.md (Lights)
 """
 import time
 
@@ -51,6 +51,13 @@ def test_clicks_reach_the_fpga():
             ctx.item_click("**/Red")
             wait(lambda: (0x40000604, 0x000800) in writes, "red, level 8, did not arrive as G R B")
             wait(lambda: (0x40000600, 3) in writes, "the strip was not started")
+            ctx.item_click("**/Per pixel")
+            ctx.item_click("**/Blue")
+            ctx.item_click("**/##px1")
+            ctx.item_click("**/Green")
+            ctx.item_click("**/##px2")
+            want = [(0x40000604, 0), (0x40000608, 0x000008), (0x4000060C, 0x080000), (0x40000600, 3)]
+            wait(lambda: any(writes[i:i + 4] == want for i in range(len(writes))), "pixels 1 blue and 2 green did not arrive")
             out.append("ok")
         except Exception as e:  # must not vanish in the engine
             out.append(f"{type(e).__name__}: {e}")

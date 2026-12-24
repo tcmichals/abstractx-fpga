@@ -29,6 +29,9 @@ python3 -B tools/spectrace_matrix.py --root . --check-drift
 python3 -B tools/spectrace_matrix.py --root . --check-skills
 python3 -B tools/spectrace_matrix.py --root . --check-verifies
 ```
+* **Rules between two chips are numbered** (`* **INT-3** ... shall ...`) and stand in one place. The code that keeps a rule and the test that checks it
+  both carry `@rule INT-3`. Write the rule, then a test that fails, then the code. `tests/test_rule_tags.py` finds a missing tag; it cannot tell
+  whether a test is good enough, so put the fault back once and see the test fail.
 
 ## 2. No Unverified Claims
 

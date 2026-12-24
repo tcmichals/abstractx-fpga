@@ -33,19 +33,19 @@ module asp_neopixel_core #(
 
     // WS2812B Timing Constants (@ 50 MHz clock)
     // WS2812 timing derived from the real clock, rounded to the nearest clock;
-    // the reset latch rounds up (it is a minimum). At 50 MHz: 63 / 18 / 35 / 2500.
+    // the reset latch rounds up (it is a minimum). At 50 MHz: 63 / 18 / 35 / 15002.
     // @impl [SPEC-FPGA-CLK-01] hw/tang_nano20k/SPECIFICATION.md
     localparam int BIT_I = (CLK_FREQ_HZ + 400_000) / 800_000;              // 1.25 us
     localparam int T0H_I = (CLK_FREQ_HZ * 7 + 10_000_000) / 20_000_000;    // 0.35 us
     localparam int T1H_I = (CLK_FREQ_HZ * 7 + 5_000_000) / 10_000_000;     // 0.70 us
-    localparam int RST_I = (CLK_FREQ_HZ + 19_999) / 20_000;                // >= 50 us
+    localparam int RST_I = (CLK_FREQ_HZ + 3_332) / 3_333;                  // >= 300 us: newer WS2812B need 280
     localparam logic [15:0] CLKS_BIT = 16'(BIT_I);
     localparam logic [15:0] CLKS_T0H = 16'(T0H_I);
     localparam logic [15:0] CLKS_T1H = 16'(T1H_I);
     localparam logic [15:0] CLKS_RST = 16'(RST_I);
 
     logic [23:0] led_colors [0:MAX_LEDS-1];
-    logic [31:0] reg_ctrl; // [0] = Enable, [7:0] = Active LED count
+    logic [31:0] reg_ctrl; // [5:0] = LEDs to send, 0 = off
 
     // Wishbone Writes
     always_ff @(posedge clk or negedge rst_n) begin
@@ -89,7 +89,7 @@ module asp_neopixel_core #(
             bit_idx        <= 5'd23;
             o_neopixel_pin <= 1'b0;
             cur_grb        <= 24'd0;
-        end else if (reg_ctrl[0]) begin
+        end else if (reg_ctrl[5:0] != 6'd0) begin
             case (state)
                 ST_IDLE: begin
                     o_neopixel_pin <= 1'b0;
@@ -105,7 +105,7 @@ module asp_neopixel_core #(
                         timer <= 16'd0;
                         if (bit_idx == 5'd0) begin
                             bit_idx <= 5'd23;
-                            if (led_idx >= (reg_ctrl[5:0] - 6'd1)) begin
+                            if (led_idx >= (reg_ctrl[5:0] - 6'd1) || led_idx >= 6'(MAX_LEDS - 1)) begin
                                 state <= ST_LATCH_RST;
                             end else begin
                                 led_idx <= led_idx + 6'd1;

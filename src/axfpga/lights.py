@@ -3,7 +3,7 @@
 """Board LEDs and NeoPixels through any FpgaHost."""
 
 NEO = 0x40000600
-MAX_PIXELS = 31
+MAX_PIXELS = 32
 MAX_LEVEL = 64      # of 255: a strip on USB power, looked at from close by
 
 
@@ -25,4 +25,4 @@ class Lights:
         for i, (r, g, b) in enumerate(colors[: min(self.n, MAX_PIXELS)]):
             v = [round(x * level) for x in (g, r, b)]
             self.h.write_reg(NEO + 4 + 4 * i, v[0] << 16 | v[1] << 8 | v[2])
-        self.h.write_reg(NEO, self.n | 1)     # bit 0 is also the enable: the core only takes odd counts
+        self.h.write_reg(NEO, self.n)

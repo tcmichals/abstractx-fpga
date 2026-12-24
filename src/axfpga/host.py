@@ -15,6 +15,7 @@ TRANSPORTS = {"spi": SpiTransport, "axi": AxiTransport}
 class FpgaHost:
     def __init__(self, transport):
         self.t = transport
+        # @rule LINK-8
         self.tag = 0           # 0..0xFD: 0xFE is BoardTransport's, 0xFF the E902 firmware's
         self.log = []          # ("tx" | "rx", Tlp)
         self.streams = []      # TLPs that arrived while waiting for a completion
@@ -68,6 +69,26 @@ class FpgaHost:
                     return got.dword(0)
                 self.streams.append(got)
         raise TimeoutError(f"no completion for read of {addr:#x} on {self.t.name}")
+
+    def read_many(self, names):
+        """All requests first, then the answers: one trip instead of one for each."""
+        tags = {}
+        for name in names:
+            self.tag = (self.tag + 1) % 0xFE
+            tags[self.tag] = name
+            self.send(Tlp(MEM_RD, addr=self.design.addr(name), tag=self.tag))
+        out = {}
+        for _ in range(2000):
+            if not tags:
+                return [out[n] for n in names]
+            if not self.t.pending():
+                self.sim.step(1)
+            elif (got := self.receive()) is not None:
+                if got.type == CPL_D and got.tag in tags:
+                    out[tags.pop(got.tag)] = got.dword(0)
+                else:
+                    self.streams.append(got)
+        raise TimeoutError(f"no completion for {sorted(tags.values())} on {self.t.name}")
 
     def close(self):
         self.sim.close()

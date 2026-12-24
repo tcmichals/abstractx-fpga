@@ -4,7 +4,7 @@
 import struct
 import zlib
 
-CMD_WRITE, CMD_READ = 0xA1, 0xA2
+CMD_STATUS, CMD_WRITE, CMD_READ = 0xA0, 0xA1, 0xA2
 
 
 # @impl [SPEC-FAB-06] docs/SPECIFICATION.md
@@ -14,6 +14,7 @@ class SpiTransport:
 
     def __init__(self, sim):
         self.s = sim
+        self.dummy = sim.design.params.get("DUAL_TURNAROUND", 0) // 4
         for n, v in (("spi_cs_n", 1), ("spi_sclk", 0), ("spi_io0", 0), ("spi_io1", 0), ("i_uart_rx", 1)):
             sim.set(n, v)
         sim.step(4)
@@ -55,10 +56,10 @@ class SpiTransport:
     def pending(self):
         return bool(self.s.get("o_int_req"))
 
-    def read(self):
-        self._command(CMD_READ)
+    def _receive(self, cmd, n):
+        self._command(cmd)
         rx = bytearray()
-        for _ in range(64):
+        for _ in range(self.dummy + n):
             v = 0
             for _ in range(4):
                 self.s.step(2)
@@ -70,7 +71,14 @@ class SpiTransport:
                 self.s.step(1)
             rx.append(v)
         self._end()
-        frame = bytes(rx)
+        return bytes(rx[self.dummy:])
+
+    def status(self):
+        """4 bytes: 0x64, flags (0x80 overflow, 0x40 CRC error, 0x20 ready), packets waiting, 0x08."""
+        return self._receive(CMD_STATUS, 4)
+
+    def read(self):
+        frame = self._receive(CMD_READ, 64)
         if frame == bytes(64):
             return None
         if zlib.crc32(frame[:60]) != int.from_bytes(frame[60:], "little"):

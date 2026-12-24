@@ -98,11 +98,13 @@ module asp_spi_frontend #(
 
     assign cs_active = ~cs_level;
     assign cs_fall   = cs_level && !cs_sync[1];
+    // @rule CS-1
     assign cs_rise   = !cs_level && cs_sync[1] && (cs_high_cnt == 4'(CS_FILTER));
     assign sclk_rise = (sclk_sync[2:1] == 2'b01);
     assign sclk_fall = (sclk_sync[2:1] == 2'b10);
 
     // Doorbell Interrupt to Host CPU GPIO: Driven HIGH when egress TLP ready
+    // @rule INT-1
     assign o_int_req = (i_egress_count != 8'h00);
 
     // ------------------------------------------------------------------------
@@ -167,6 +169,7 @@ module asp_spi_frontend #(
 
     assign o_status_flags = {overflow_flag, crc_err_flag, i_tlp_rx_ready, (i_egress_count != 8'h00)};
 
+    // @rule TIME-2: every input goes through these registers
     // Sync input signals
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
@@ -223,6 +226,7 @@ module asp_spi_frontend #(
             // at least 4 SCLK edges away, so a capture never overlaps an update.
             crc_rx_v <= 1'b0;
             crc_tx_v <= 1'b0;
+            o_tlp_tx_ready <= 1'b0;   // one clock, whatever CS does
             if (crc_rx_v) rx_crc <= crc32_byte(rx_crc, crc_rx_byte);
             if (crc_tx_v) tx_crc <= crc32_byte(tx_crc, crc_tx_byte);
 
@@ -231,6 +235,7 @@ module asp_spi_frontend #(
                 o_tlp_rx_valid <= 1'b0;
             end
 
+            // @rule DSPI-1 DSPI-6
             // CS Deassertion Resets State Machine to IDLE
             if (cs_rise) begin
                 state        <= ST_IDLE;
@@ -249,6 +254,7 @@ module asp_spi_frontend #(
                         state         <= ST_CMD_BYTE;
                     end
 
+                    // @rule DSPI-2 (single-lane command)
                     // Phase 1: Shift in 1-byte command from host (MOSI / IO0)
                     ST_CMD_BYTE: begin
                         if (sclk_rise) begin
@@ -259,7 +265,10 @@ module asp_spi_frontend #(
                                 case ({cmd_shift[6:0], io0_in_sync[1]})
                                     CMD_READ_STATUS: begin
                                         state <= ST_STATUS_RESP;
+                                        // @rule DSPI-3 LINK-6
                                         status_shift_reg <= {8'h64, o_status_flags, 4'h0, i_egress_count, 8'h08};
+                                        crc_err_flag     <= 1'b0;   // reported once
+                                        overflow_flag    <= 1'b0;
                                     end
                                     CMD_WRITE_BURST: begin
                                         state  <= ST_WRITE_TLP_BURST;
@@ -268,6 +277,7 @@ module asp_spi_frontend #(
                                     CMD_READ_BURST: begin
                                         state    <= ST_READ_TLP_BURST;
                                         tx_crc   <= 32'hFFFFFFFF;
+                                        // @rule DSPI-5
                                         tx_empty <= !i_tlp_tx_valid;
                                         if (i_tlp_tx_valid) begin
                                             // Bytes 60..63 are sent from tx_crc_out
@@ -276,7 +286,10 @@ module asp_spi_frontend #(
                                             tx_shift_reg <= 512'd0; // Pad if empty
                                         end
                                     end
-                                    default: state <= ST_IDLE;
+                                    // @rule DSPI-4
+                                    // Nothing in an unknown frame is a command: wait for CS.
+                                    // @impl [SPEC-TLP-DSPI-01] docs/tier2_contracts/TLP_BUS_SPECIFICATION.md
+                                    default: state <= ST_TLP_COMPLETE;
                                 endcase
                             end else begin
                                 bit_cnt <= bit_cnt + 4'd1;
@@ -295,6 +308,8 @@ module asp_spi_frontend #(
                                 io0_out <= status_shift_reg[30];
                                 io1_out <= status_shift_reg[31];
                                 status_shift_reg <= {status_shift_reg[29:0], 2'b00};
+                                clk_pulse_cnt    <= clk_pulse_cnt + 9'd1;
+                                if (clk_pulse_cnt == 9'd15) state <= ST_TLP_COMPLETE;
                             end
                         end else begin
                             io0_oe <= 1'b0;
@@ -314,6 +329,7 @@ module asp_spi_frontend #(
                             if (DUAL_SPI_ENABLE) begin
                                 rx_shift_reg <= {rx_shift_reg[509:0], io1_in_sync[1], io0_in_sync[1]};
                                 clk_pulse_cnt <= clk_pulse_cnt + 9'd1;
+                                // @rule DSPI-2 (dual data)
                                 // Byte k completes on pulse 4k+3; CRC covers bytes 0..59
                                 if (clk_pulse_cnt[1:0] == 2'b11 && clk_pulse_cnt[8:2] < 7'd60) begin
                                     crc_rx_byte <= {rx_shift_reg[5:0], io1_in_sync[1], io0_in_sync[1]};
@@ -321,6 +337,7 @@ module asp_spi_frontend #(
                                 end
                                 if (clk_pulse_cnt == 9'd255) begin
                                     state <= ST_TLP_COMPLETE;
+                                    // @rule LINK-5 LINK-2 (overflow)
                                     if (rx_dual_complete[31:0] == rx_crc_wire) begin
                                         if (!o_tlp_rx_valid) begin
                                             o_tlp_rx_data  <= {rx_dual_complete[511:32], 32'd0};
@@ -360,6 +377,7 @@ module asp_spi_frontend #(
 
                     // Command 0xA2: Transmit 64-Byte Egress TLP Burst (512 bits)
                     ST_READ_TLP_BURST: begin
+                        // @rule TURN-1 DSPI-7
                         if (turn_cnt != 4'd0) begin
                             if (sclk_fall) turn_cnt <= turn_cnt - 4'd1;
                         end else if (DUAL_SPI_ENABLE) begin
@@ -387,7 +405,7 @@ module asp_spi_frontend #(
                                 clk_pulse_cnt <= clk_pulse_cnt + 9'd1;
                                 if (clk_pulse_cnt == 9'd255) begin
                                     state <= ST_TLP_COMPLETE;
-                                    o_tlp_tx_ready <= 1'b1; // Consume packet when burst finishes
+                                    o_tlp_tx_ready <= 1'b1; // Consume packet when burst finishes (@rule LINK-4)
                                 end
                             end
                         end else begin
@@ -412,16 +430,19 @@ module asp_spi_frontend #(
                                 clk_pulse_cnt <= clk_pulse_cnt + 9'd1;
                                 if (clk_pulse_cnt == 9'd511) begin
                                     state <= ST_TLP_COMPLETE;
-                                    o_tlp_tx_ready <= 1'b1; // Consume packet when burst finishes
+                                    o_tlp_tx_ready <= 1'b1; // Consume packet when burst finishes (@rule LINK-4)
                                 end
                             end
                         end
                     end
 
-                    // The host samples the last bits on the next rising edge: keep
-                    // driving them after a read. CS going high releases the pins.
-                    ST_TLP_COMPLETE: begin
-                        o_tlp_tx_ready <= 1'b0;
+                    // @rule TURN-2 DSPI-4
+                    // The host samples the last bits on the next rising edge: drive them
+                    // until then and no longer, because it takes IO0 back when its clock stops.
+                    // @impl [SPEC-TLP-TURN-01] docs/tier2_contracts/TLP_BUS_SPECIFICATION.md
+                    ST_TLP_COMPLETE: if (DUAL_SPI_ENABLE && sclk_rise) begin
+                        io0_oe <= 1'b0;
+                        io1_oe <= 1'b0;
                     end
 
 

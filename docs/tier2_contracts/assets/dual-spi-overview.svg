@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1659.5 646" width="1659.5" height="646" role="img" aria-labelledby="t d">
+<title id="t">From a program to an FPGA register and back</title>
+<desc id="d">Programs on Linux or the E902 put 64-byte packets in the send queue. The link task sends them with command A1 over dual SPI to the SPI frontend, which checks the CRC and puts them in a queue of 16. The router passes them to the bus master, which reads or writes a block. Answers and sensor packets go through the arbiter into the second queue of 16. INT_REQ is high while that queue is not empty, wakes the link task, and the task fetches the packets with command A2.</desc>
+<defs>
+<marker id="a42d8f5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#42d8f5"/></marker>
+<marker id="a42d8f5s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10 0 L0 5 L10 10 Z" fill="#42d8f5"/></marker>
+<marker id="a4ade80" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#4ade80"/></marker>
+<marker id="a4ade80s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10 0 L0 5 L10 10 Z" fill="#4ade80"/></marker>
+<marker id="a64748b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#64748b"/></marker>
+<marker id="a64748bs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10 0 L0 5 L10 10 Z" fill="#64748b"/></marker>
+<marker id="a7dd3fc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#7dd3fc"/></marker>
+<marker id="a7dd3fcs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10 0 L0 5 L10 10 Z" fill="#7dd3fc"/></marker>
+<marker id="a9fb3d9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#9fb3d9"/></marker>
+<marker id="a9fb3d9s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10 0 L0 5 L10 10 Z" fill="#9fb3d9"/></marker>
+<marker id="ab79cff" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#b79cff"/></marker>
+<marker id="ab79cffs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10 0 L0 5 L10 10 Z" fill="#b79cff"/></marker>
+<marker id="af5b942" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#f5b942"/></marker>
+<marker id="af5b942s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10 0 L0 5 L10 10 Z" fill="#f5b942"/></marker>
+<marker id="af87171" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#f87171"/></marker>
+<marker id="af87171s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10 0 L0 5 L10 10 Z" fill="#f87171"/></marker>
+</defs>
+<rect width="100%" height="100%" rx="18" fill="#0f1a30"/>
+<text x="30" y="52" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="800" fill="#f2f6ff" text-anchor="start">From a program to an FPGA register and back</text>
+<rect x="30" y="94" width="561" height="522" rx="16" fill="#42d8f5" fill-opacity="0.05" stroke="#42d8f5" stroke-opacity="0.7" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="44" y="114" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#42d8f5" text-anchor="start" letter-spacing="1.2">CUBIE A7Z (E902)</text>
+<rect x="758.5" y="94" width="871" height="392" rx="16" fill="#f5b942" fill-opacity="0.05" stroke="#f5b942" stroke-opacity="0.7" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="772.5" y="114" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#f5b942" text-anchor="start" letter-spacing="1.2">FPGA (TANG NANO 20K)</text>
+<path d="M263 166 L358 166" fill="none" stroke="#9fb3d9" stroke-width="2" marker-end="url(#a9fb3d9)"/>
+<path d="M465.5 208 L465.5 254" fill="none" stroke="#9fb3d9" stroke-width="2" marker-end="url(#a9fb3d9)"/>
+<path d="M465.5 514 L465.5 338" fill="none" stroke="#f87171" stroke-width="2" marker-end="url(#af87171)"/>
+<path d="M358 296 L155.5 296 L155.5 384" fill="none" stroke="#9fb3d9" stroke-width="2" marker-end="url(#a9fb3d9)"/>
+<path d="M573 296 L776.5 296" fill="none" stroke="#9fb3d9" stroke-width="2" marker-end="url(#a9fb3d9)" marker-start="url(#a9fb3d9s)"/>
+<path d="M991.5 296 L1194 296 L1194 208" fill="none" stroke="#9fb3d9" stroke-width="2" marker-end="url(#a9fb3d9)"/>
+<path d="M1301.5 166 L1396.5 166" fill="none" stroke="#9fb3d9" stroke-width="2" marker-end="url(#a9fb3d9)"/>
+<path d="M1504 208 L1504 254" fill="none" stroke="#9fb3d9" stroke-width="2" marker-end="url(#a9fb3d9)" marker-start="url(#a9fb3d9s)"/>
+<path d="M1504 338 L1504 384" fill="none" stroke="#9fb3d9" stroke-width="2" marker-end="url(#a9fb3d9)"/>
+<path d="M1396.5 426 L1301.5 426" fill="none" stroke="#9fb3d9" stroke-width="2" marker-end="url(#a9fb3d9)"/>
+<path d="M1086.5 426 L884 426 L884 338" fill="none" stroke="#9fb3d9" stroke-width="2" marker-end="url(#a9fb3d9)"/>
+<path d="M1194 468 L1194 556 L573 556" fill="none" stroke="#f87171" stroke-width="2" marker-end="url(#af87171)"/>
+<rect x="48" y="124" width="215" height="84" rx="12" fill="#14233f" stroke="#42d8f5" stroke-width="2"/>
+<text x="155.5" y="153.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">Programs</text>
+<text x="155.5" y="174.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">Linux, studio, INAV</text>
+<text x="155.5" y="191.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">64-byte packets</text>
+<rect x="358" y="124" width="215" height="84" rx="12" fill="#122b22" stroke="#4ade80" stroke-width="2"/>
+<text x="465.5" y="162" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">Send queue</text>
+<text x="465.5" y="183" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">8 packets</text>
+<rect x="48" y="384" width="215" height="84" rx="12" fill="#14233f" stroke="#42d8f5" stroke-width="2"/>
+<text x="155.5" y="422" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">Receiver</text>
+<text x="155.5" y="443" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">one call per packet</text>
+<rect x="358" y="254" width="215" height="84" rx="12" fill="#1d1a3f" stroke="#b79cff" stroke-width="2"/>
+<text x="465.5" y="283.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">Link task</text>
+<text x="465.5" y="304.5" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">FpgaLink::run()</text>
+<text x="465.5" y="321.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">status, read, send</text>
+<rect x="358" y="514" width="215" height="84" rx="12" fill="#2d1720" stroke="#f87171" stroke-width="2"/>
+<text x="465.5" y="543.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">Pin interrupt</text>
+<text x="465.5" y="564.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">rising edge, PM4</text>
+<text x="465.5" y="581.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">only wakes the task</text>
+<rect x="776.5" y="254" width="215" height="84" rx="12" fill="#2a2416" stroke="#f5b942" stroke-width="2"/>
+<text x="884" y="283.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">SPI frontend</text>
+<text x="884" y="304.5" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">asp_spi_frontend</text>
+<text x="884" y="321.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">commands, CRC32</text>
+<rect x="1086.5" y="124" width="215" height="84" rx="12" fill="#122b22" stroke="#4ade80" stroke-width="2"/>
+<text x="1194" y="162" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">Queue in</text>
+<text x="1194" y="183" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">16 packets</text>
+<rect x="1396.5" y="124" width="215" height="84" rx="12" fill="#2a2416" stroke="#f5b942" stroke-width="2"/>
+<text x="1504" y="153.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">Router and bus</text>
+<text x="1504" y="174.5" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">asp_wishbone_master</text>
+<text x="1504" y="191.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">ends after 256 clocks</text>
+<rect x="1396.5" y="254" width="215" height="84" rx="12" fill="#16263b" stroke="#7dd3fc" stroke-width="2"/>
+<text x="1504" y="283.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">Blocks</text>
+<text x="1504" y="304.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">motors, RC, LEDs,</text>
+<text x="1504" y="321.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">NeoPixels, IMU, UART</text>
+<rect x="1086.5" y="384" width="215" height="84" rx="12" fill="#122b22" stroke="#4ade80" stroke-width="2"/>
+<text x="1194" y="413.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">Queue out</text>
+<text x="1194" y="434.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">16 packets</text>
+<text x="1194" y="451.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">not empty: <tspan font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace">INT_REQ</tspan> high</text>
+<rect x="1396.5" y="384" width="215" height="84" rx="12" fill="#2a2416" stroke="#f5b942" stroke-width="2"/>
+<text x="1504" y="413.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">Arbiter</text>
+<text x="1504" y="434.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">1 answers, 2 IMU,</text>
+<text x="1504" y="451.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">3 serial</text>
+<rect x="640.6" y="272" width="68.3" height="21" rx="5" fill="#0f1a30" fill-opacity="0.92"/>
+<text x="674.8" y="287" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#aebcda" text-anchor="middle">dual SPI</text>
+<rect x="1059.5" y="272" width="66.5" height="21" rx="5" fill="#0f1a30" fill-opacity="0.92"/>
+<text x="1092.8" y="287" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#aebcda" text-anchor="middle">A1 write</text>
+<rect x="956.1" y="402" width="58.3" height="21" rx="5" fill="#0f1a30" fill-opacity="0.92"/>
+<text x="985.2" y="417" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#aebcda" text-anchor="middle">A2 read</text>
+<rect x="849.8" y="532" width="67.3" height="21" rx="5" fill="#0f1a30" fill-opacity="0.92"/>
+<text x="883.5" y="547" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#aebcda" text-anchor="middle">INT_REQ</text>
+</svg>

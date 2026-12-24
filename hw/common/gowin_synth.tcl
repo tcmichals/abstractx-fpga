@@ -10,6 +10,7 @@ yosys -import
 read_verilog -sv rtl/asp_top.sv
 read_verilog -sv rtl/asp_axis_fifo.sv
 read_verilog -sv rtl/asp_router.sv
+read_verilog -sv rtl/asp_tlp_fifo.sv
 read_verilog -sv rtl/asp_sys_regs.sv
 read_verilog -sv rtl/asp_wishbone_master.sv
 read_verilog -sv rtl/spi/asp_spi_frontend.sv

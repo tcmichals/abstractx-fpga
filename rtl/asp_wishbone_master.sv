@@ -63,6 +63,13 @@ module asp_wishbone_master (
     logic [31:0] payload_words [0:8];
     logic [3:0]  burst_idx;
 
+    // @rule LINK-7
+    // No block has the address, or it is stuck: end the access instead of waiting for ever.
+    // @impl [SPEC-FAB-14] docs/SPECIFICATION.md
+    logic [7:0]  wait_cnt;
+    logic        read_failed;
+    wire         gave_up = &wait_cnt;
+
     // Byte 0 of the packet is at [511:504]; fields and register values are little-endian.
     // @impl [SPEC-TLP-ORDER-01] docs/tier2_contracts/TLP_BUS_SPECIFICATION.md
     function automatic logic [15:0] le16(input logic [15:0] v); le16 = {v[7:0], v[15:8]}; endfunction
@@ -84,6 +91,8 @@ module asp_wishbone_master (
             write_data_latch <= 32'd0;
             read_data_latch  <= 32'd0;
             burst_idx        <= 4'd0;
+            wait_cnt         <= 8'd0;
+            read_failed      <= 1'b0;
             for (int i = 0; i < 9; i++) payload_words[i] <= 32'd0;
             tlp_type         <= 8'd0;
             tlp_tag          <= 8'd0;
@@ -93,6 +102,8 @@ module asp_wishbone_master (
             tlp_seq          <= 16'd0;
             tlp_ts           <= 64'd0;
         end else begin
+
+            wait_cnt <= (wb_cyc_o && !wb_ack_i) ? wait_cnt + 8'd1 : 8'd0;
 
             // Handshake clear
             if (m_cpl_tvalid && m_cpl_tready) begin
@@ -164,22 +175,27 @@ module asp_wishbone_master (
                             wb_stb_o <= 1'b0;
                             state    <= ST_IDLE;
                         end
+                    end else if (gave_up) begin
+                        wb_cyc_o <= 1'b0;
+                        wb_stb_o <= 1'b0;
+                        state    <= ST_IDLE;
                     end
                 end
 
                 ST_WB_READ: begin
-                    if (wb_ack_i) begin
+                    if (wb_ack_i || gave_up) begin
                         wb_cyc_o        <= 1'b0;
                         wb_stb_o        <= 1'b0;
-                        read_data_latch <= wb_dat_i;
+                        read_data_latch <= wb_ack_i ? wb_dat_i : 32'hFFFFFFFF;
+                        read_failed     <= !wb_ack_i;
                         state           <= ST_BUILD_CPLD;
                     end
                 end
 
                 ST_BUILD_CPLD: begin
                     m_cpl_tdata <= {
-                        // DW0: Type=0x03 (CplD), Flags=0x00, Tag=tlp_tag, Channel=tlp_channel
-                        TYPE_CPL_D, 8'h00, tlp_tag, tlp_channel,
+                        // DW0: Type=0x03 (CplD), Flags (1 = no answer from this address), Tag, Channel
+                        TYPE_CPL_D, {7'd0, read_failed}, tlp_tag, tlp_channel,
                         // DW1: Target Address = tlp_addr
                         le32(tlp_addr),
                         // DW2: Length = 1 DW, Seq = tlp_seq

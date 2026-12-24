@@ -1,5 +1,7 @@
 # Tang Primer 25K core module on our own board
 
+[All documents](../../README.md#documents)
+
 Notes for the flight carrier PCB. Nothing here is built. Source: Sipeed "Tang Primer 25K Specification v1.0" (2023-09-15), pin tables, joined with
 `primer25k.cst`. **Check against the schematics of the module and the dock before ordering a PCB:** they were not read.
 

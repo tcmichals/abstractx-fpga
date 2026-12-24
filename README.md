@@ -6,7 +6,11 @@ over SPI or AXI, and a library of small hardware blocks that attach to it. A Pyt
 The framework stays fixed. New function arrives as a small block on a standard socket, so swapping or adding IP stays cheap.
 There is no PIO here: on these FPGAs small custom Verilog is the better fit ([`[SPEC-FAB-02]`](docs/SPECIFICATION.md)).
 
-> **Status: early.** Everything below has run in simulation only. Nothing in this repository has run on a board yet.
+> **Status: early.** The link, the board LEDs and the NeoPixels run on a Tang Nano 20K connected to a Radxa Cubie A7Z (2026-12-24, on the bench).
+> Everything else, motors and RC inputs included, has run in simulation only.
+
+**Where to read:** [all documents](#documents) | [how the host link works, with pictures](docs/tier2_contracts/TLP_BUS_SPECIFICATION.md#3-the-dual-spi-link)
+| [registers and blocks](docs/SPECIFICATION.md) | [wiring and pins of the Nano 20K](hw/tang_nano20k/SPECIFICATION.md)
 
 ## How it fits together
 
@@ -29,6 +33,11 @@ There is no PIO here: on these FPGAs small custom Verilog is the better fit ([`[
   sys    IMU DMA   DShot    PWM     UART    NeoPixel
                                 decode
 ```
+
+The way of a packet over dual SPI, with the queues and the interrupt. Commands, timing and draining are in
+[chapter 3 of the bus specification](docs/tier2_contracts/TLP_BUS_SPECIFICATION.md#3-the-dual-spi-link):
+
+![Programs, send queue and link task on the A7Z; SPI frontend, two queues of 16, router, blocks and arbiter in the FPGA; INT_REQ wakes the link task](docs/tier2_contracts/assets/dual-spi-overview.svg)
 
 Registers are on Wishbone, data is on AXI-Stream, and AXI appears only at the Zynq edge.
 
@@ -103,10 +112,26 @@ Board tops exist for Tang Nano 9K and 20K, Tang Primer 20K and 25K, CYC1000 and 
 
 ## Documents
 
-* [AGENTS.md](AGENTS.md): development rules (spec first, tests as evidence, no unverified claims)
-* [docs/SPECIFICATION.md](docs/SPECIFICATION.md): the framework, block socket and address map
-* [docs/tier2_contracts/TLP_BUS_SPECIFICATION.md](docs/tier2_contracts/TLP_BUS_SPECIFICATION.md): the TLP format
-* [engineering_log.md](engineering_log.md): measurements and lessons, with the tool and date for each
+| Document | What is in it |
+| :--- | :--- |
+| **How it works** | |
+| [docs/SPECIFICATION.md](docs/SPECIFICATION.md) | The framework, the block socket, the address map, the Python host and the studio |
+| [docs/tier2_contracts/TLP_BUS_SPECIFICATION.md](docs/tier2_contracts/TLP_BUS_SPECIFICATION.md) | The 64-byte packet, and the link to the host |
+| - [Frames and commands](docs/tier2_contracts/TLP_BUS_SPECIFICATION.md#spec-tlp-dspi-01-frames-and-commands) | Dual SPI commands and bytes |
+| - [Timing](docs/tier2_contracts/TLP_BUS_SPECIFICATION.md#spec-tlp-time-01-timing) | Every limit, and what sets the speed |
+| - [Interrupt and draining](docs/tier2_contracts/TLP_BUS_SPECIFICATION.md#spec-tlp-int-01-interrupt-and-draining) | How the interrupt works and how the host empties the queue |
+| - [Rules for both sides](docs/tier2_contracts/TLP_BUS_SPECIFICATION.md#spec-tlp-link-01-rules-between-the-host-and-the-fpga) | Ready, queues, errors, tags |
+| **Boards** | |
+| [hw/tang_nano20k/SPECIFICATION.md](hw/tang_nano20k/SPECIFICATION.md) | Tang Nano 20K, with the pins to the Cubie A7Z |
+| [hw/primer25k/SPECIFICATION.md](hw/primer25k/SPECIFICATION.md), [CARRIER.md](hw/primer25k/CARRIER.md) | Tang Primer 25K and its carrier board |
+| [hw/zynq7000/qmtech_zynq7020/SPECIFICATION.md](hw/zynq7000/qmtech_zynq7020/SPECIFICATION.md), [RTL](hw/zynq7000/qmtech_zynq7020/rtl/README.md) | QMTECH Zynq-7020 |
+| **Working on it** | |
+| [docs/ADDING_A_BLOCK.md](docs/ADDING_A_BLOCK.md) | Add a hardware block, step by step |
+| [rtl/README.md](rtl/README.md), [sim/cocotb/README.md](sim/cocotb/README.md) | The RTL files and their tests |
+| [AGENTS.md](AGENTS.md) | Development rules: spec first, tests as evidence, no unverified claims |
+| [TODO.md](TODO.md), [engineering_log.md](engineering_log.md) | What is next; measurements and lessons with date and tool |
+
+The host's side of the link is in [AbstractX](https://github.com/tcmichals/AbstractX), `targets/allwinner_e902/SPECIFICATION.md`.
 
 ## License
 

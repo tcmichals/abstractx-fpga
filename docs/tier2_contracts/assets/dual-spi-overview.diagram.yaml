@@ -1,0 +1,31 @@
+title: From a program to an FPGA register and back
+desc: Programs on Linux or the E902 put 64-byte packets in the send queue. The link task sends them with command A1 over dual SPI to the SPI frontend, which checks the CRC and puts them in a queue of 16. The router passes them to the bus master, which reads or writes a block. Answers and sensor packets go through the arbiter into the second queue of 16. INT_REQ is high while that queue is not empty, wakes the link task, and the task fetches the packets with command A2.
+grid: {col: 215, row: 84, gap_x: 95, gap_y: 46}
+nodes:
+  - {id: apps, label: Programs, text: ["Linux, studio, INAV", "64-byte packets"], at: [0, 0]}
+  - {id: txq, label: Send queue, text: ["8 packets"], at: [1, 0], kind: mem}
+  - {id: rx, label: Receiver, text: ["one call per packet"], at: [0, 2]}
+  - {id: task, label: Link task, text: ["`FpgaLink::run()`", "status, read, send"], at: [1, 1], kind: accent}
+  - {id: isr, label: Pin interrupt, text: ["rising edge, PM4", "only wakes the task"], at: [1, 3], kind: warn}
+  - {id: spi, label: SPI frontend, text: ["`asp_spi_frontend`", "commands, CRC32"], at: [2.35, 1], kind: hw}
+  - {id: inq, label: Queue in, text: ["16 packets"], at: [3.35, 0], kind: mem}
+  - {id: bus, label: Router and bus, text: ["`asp_wishbone_master`", "ends after 256 clocks"], at: [4.35, 0], kind: hw}
+  - {id: blocks, label: Blocks, text: ["motors, RC, LEDs,", "NeoPixels, IMU, UART"], at: [4.35, 1], kind: soft}
+  - {id: outq, label: Queue out, text: ["16 packets", "not empty: `INT_REQ` high"], at: [3.35, 2], kind: mem}
+  - {id: arb, label: Arbiter, text: ["1 answers, 2 IMU,", "3 serial"], at: [4.35, 2], kind: hw}
+groups:
+  - {id: a7z, label: "Cubie A7Z (E902)", contains: [txq, task, isr, apps, rx], kind: default}
+  - {id: fpga, label: "FPGA (Tang Nano 20K)", contains: [spi, inq, bus, blocks, outq, arb], kind: hw}
+edges:
+  - {from: apps, to: txq}
+  - {from: txq, to: task}
+  - {from: isr, to: task, kind: warn}
+  - {from: task, to: rx, route: hv}
+  - {from: task, to: spi, both: true, label: dual SPI}
+  - {from: spi, to: inq, route: hv, label: A1 write}
+  - {from: inq, to: bus}
+  - {from: bus, to: blocks, both: true}
+  - {from: blocks, to: arb}
+  - {from: arb, to: outq}
+  - {from: outq, to: spi, route: hv, label: A2 read}
+  - {from: outq, to: isr, kind: warn, label: INT_REQ, route: vh}

@@ -1,0 +1,47 @@
+{
+  "top": "asp_top",
+  "params": {
+    "DUAL_TURNAROUND": 4,
+    "CS_FILTER": 6,
+    "CLK_FREQ_HZ": 108000000,
+    "NUM_PWM_INPUTS": 6
+  },
+  "transport": "spi",
+  "clock": "clk",
+  "reset": "rst_n",
+  "clk_hz": 108000000,
+  "files": [
+    "rtl/asp_top.sv",
+    "rtl/spi/asp_spi_frontend.sv",
+    "rtl/asp_axis_fifo.sv",
+    "rtl/asp_router.sv",
+    "rtl/asp_tlp_fifo.sv",
+    "rtl/asp_wishbone_master.sv"
+  ],
+  "blocks": [
+    {
+      "core": "sys_regs",
+      "base": "0x40000000"
+    },
+    {
+      "core": "imu_auto_dma",
+      "base": "0x40000100"
+    },
+    {
+      "core": "dshot",
+      "base": "0x40000200"
+    },
+    {
+      "core": "pwm_decoder",
+      "base": "0x40000300"
+    },
+    {
+      "core": "uart",
+      "base": "0x40000500"
+    },
+    {
+      "core": "neopixel",
+      "base": "0x40000600"
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 # Sipeed Tang Primer 25K: motor and RC board of the Cubie A7Z
 
+[All documents](../../README.md#documents)
+
 The FPGA half of the A7Z flight controller (flight `[SPEC-FLIGHT-13]`). The A7Z's E902 core is the SPI master.
 The IMU, GPS and compass are on the E902, not here.
 

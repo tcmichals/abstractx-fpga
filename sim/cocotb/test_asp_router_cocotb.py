@@ -3,7 +3,7 @@
 
 import cocotb
 from cocotb.clock import Clock
-from cocotb.triggers import RisingEdge, ClockCycles
+from cocotb.triggers import ClockCycles, NextTimeStep, ReadOnly, RisingEdge
 
 CH_CONTROL    = 0x01
 CH_TELEMETRY  = 0x02
@@ -120,29 +120,46 @@ async def test_egress_priority_arbitration(dut):
     dut.s_esc_stream_tdata.value = tlp_esc
     dut.s_esc_stream_tvalid.value = 1
 
-    # 1. Wishbone CplD must win first
-    await RisingEdge(dut.clk)
-    assert dut.m_egr_tvalid.value == 1
-    assert int(dut.m_egr_tdata.value) == tlp_cpl
-    assert dut.s_wb_cpl_tready.value == 1
-    assert dut.s_imu_stream_tready.value == 0
-    assert dut.s_esc_stream_tready.value == 0
-    dut._log.info("[SUCCESS] Priority 1: Wishbone CplD won egress arbitration!")
-
-    # Clear CplD, IMU should win next
-    dut.s_wb_cpl_tvalid.value = 0
-    await RisingEdge(dut.clk)
-    assert dut.m_egr_tvalid.value == 1
-    assert int(dut.m_egr_tdata.value) == tlp_imu
-    assert dut.s_imu_stream_tready.value == 1
-    assert dut.s_esc_stream_tready.value == 0
-    dut._log.info("[SUCCESS] Priority 2: IMU Telemetry won egress arbitration!")
-
-    # Clear IMU, ESC should win last
-    dut.s_imu_stream_tvalid.value = 0
-    await RisingEdge(dut.clk)
-    assert dut.m_egr_tvalid.value == 1
-    assert int(dut.m_egr_tdata.value) == tlp_esc
-    assert dut.s_esc_stream_tready.value == 1
+    # The winner is taken at once and leaves the queue in that order.
+    order = []
+    for name in ("s_wb_cpl", "s_imu_stream", "s_esc_stream"):
+        await ReadOnly()
+        ready = [n for n in ("s_wb_cpl", "s_imu_stream", "s_esc_stream") if int(getattr(dut, n + "_tready").value)]
+        assert ready == [name]
+        await RisingEdge(dut.clk)
+        getattr(dut, name + "_tvalid").value = 0
+        await ReadOnly()
+        assert dut.m_egr_tvalid.value == 1
+        order.append(int(dut.m_egr_tdata.value))
+        await NextTimeStep()
+    assert order == [tlp_cpl, tlp_imu, tlp_esc]
     dut._log.info("[SUCCESS] Priority 3: ESC Stream won egress arbitration!")
 
+
+@cocotb.test()
+async def test_the_packet_being_read_does_not_change(dut):
+    """A serial packet waits for the host; an IMU packet and a register answer arrive meanwhile.
+
+    @verifies [SPEC-FAB-14] docs/SPECIFICATION.md (asp_router)
+    """
+    cocotb.start_soon(Clock(dut.clk, 10, unit="ns").start())
+    await reset(dut)
+    dut.m_egr_tready.value = 0
+    packets = {"s_esc_stream": make_tlp(CH_ESC_SERIAL, 1), "s_imu_stream": make_tlp(CH_TELEMETRY, 2), "s_wb_cpl": make_tlp(CH_CONTROL, 3)}
+    for name, tlp in packets.items():
+        getattr(dut, name + "_tdata").value = tlp
+        getattr(dut, name + "_tvalid").value = 1
+        await ClockCycles(dut.clk, 1)
+        getattr(dut, name + "_tvalid").value = 0
+        await ClockCycles(dut.clk, 3)
+        assert int(dut.m_egr_tdata.value) == packets["s_esc_stream"]
+    assert int(dut.o_egr_count.value) == 3
+    got = []
+    for _ in packets:
+        got.append(int(dut.m_egr_tdata.value))
+        dut.m_egr_tready.value = 1
+        await ClockCycles(dut.clk, 1)
+        dut.m_egr_tready.value = 0
+        await ClockCycles(dut.clk, 2)
+    assert got == list(packets.values())
+    assert dut.m_egr_tvalid.value == 0

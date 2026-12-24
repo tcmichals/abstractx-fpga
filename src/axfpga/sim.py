@@ -6,6 +6,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -82,7 +83,7 @@ def build(design, force=False):
     cpp.write_text(_wrapper(design))
     cmd = [_verilator(), "--cc", "--exe", "--build", "-O2", "-j", str(os.cpu_count() or 2), "--top-module", top, "-Wno-fatal",
            "--no-timing", "-Mdir", str(out / "obj"), "-o", str(lib), "-CFLAGS", "-fPIC -O2", "-LDFLAGS", "-shared",
-           f"-I{RTL}", *map(str, _sources(design)), str(cpp)]
+           *(f"-G{k}={v}" for k, v in design.params.items()), f"-I{RTL}", *map(str, _sources(design)), str(cpp)]
     env = dict(os.environ)
     env["PATH"] = os.pathsep.join([str(Path(_verilator()).parent), env.get("PATH", "")])
     r = subprocess.run(cmd, capture_output=True, text=True, env=env)
@@ -148,3 +149,8 @@ class Sim:
         if self.h:
             self.lib.axf_close(self.h)
             self.h = None
+
+
+if __name__ == "__main__":      # python3 -m axfpga.sim DESIGN: build it and print the library, for other programs
+    from .design import load_design
+    print(build(load_design(sys.argv[1])))

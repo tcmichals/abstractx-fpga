@@ -53,6 +53,7 @@ class BoardTransport:
     """The CRC and the SPI commands are the E902's; here a TLP is just 64 bytes."""
     name = "board"
     WINDOW = 4          # packets sent before waiting for the FPGA: the queue in the E902 is short and drops the rest
+    # @rule LINK-8
     FENCE_TAG = 0xFE    # of the read that is waited for
     FENCE_ADDR = 0x40000000
 
@@ -113,7 +114,7 @@ class BoardTransport:
         self.p.wait(5)
 
 
-def connect(ssh, design="spi_fabric"):
+def connect(ssh, design="tang_nano20k_link"):
     """ssh: the command and its options, e.g. ["ssh", "root@a7z"]."""
     host = FpgaHost(BoardTransport(ssh))
     host.design = load_design(design)

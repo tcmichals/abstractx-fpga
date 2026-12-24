@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """designs/*.json and cores/*.json: what is in a design and where."""
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -20,6 +20,7 @@ class Design:
     clk_hz: int
     files: list
     blocks: dict
+    params: dict = field(default_factory=dict)     # of the top module
 
     def addr(self, name):
         block, _, reg = name.partition(".")
@@ -38,7 +39,7 @@ def load_design(name):
         core = json.loads((ROOT / "cores" / f"{b['core']}.json").read_text())
         blocks[b["core"]] = {**core, "base": int(b["base"], 0)}
         files += [f for f in core["files"] if f not in files]
-    return Design(name, path, d["top"], d["transport"], d["clock"], d["reset"], d["clk_hz"], files, blocks)
+    return Design(name, path, d["top"], d["transport"], d["clock"], d["reset"], d["clk_hz"], files, blocks, d.get("params", {}))
 
 
 def designs():

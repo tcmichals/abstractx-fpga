@@ -118,7 +118,18 @@ module asp_top #(
     logic         tlp_tx_ready;
 
     logic [7:0]   egress_count;
-    assign egress_count = tlp_tx_valid ? 8'h01 : 8'h00;
+
+    // Packets from the host wait here while the bus is busy.
+    // @impl [SPEC-FAB-14] docs/SPECIFICATION.md
+    logic [511:0] rx_q_data;
+    logic         rx_q_valid;
+    logic         rx_q_ready;
+    asp_tlp_fifo u_ingress_fifo (
+        .clk(clk), .rst_n(sync_rst_n),
+        .s_tdata(tlp_rx_data), .s_tvalid(tlp_rx_valid), .s_tready(tlp_rx_ready),
+        .m_tdata(rx_q_data), .m_tvalid(rx_q_valid), .m_tready(rx_q_ready),
+        .o_count()
+    );
 
     asp_spi_frontend #(
         .DUAL_SPI_ENABLE(DUAL_SPI_ENABLE),
@@ -175,9 +186,9 @@ module asp_top #(
     asp_router u_router (
         .clk                 (clk),
         .rst_n               (sync_rst_n),
-        .s_tlp_tdata         (tlp_rx_data),
-        .s_tlp_tvalid        (tlp_rx_valid),
-        .s_tlp_tready        (tlp_rx_ready),
+        .s_tlp_tdata         (rx_q_data),
+        .s_tlp_tvalid        (rx_q_valid),
+        .s_tlp_tready        (rx_q_ready),
         .m_ctrl_tdata        (ctrl_tdata),
         .m_ctrl_tvalid       (ctrl_tvalid),
         .m_ctrl_tready       (ctrl_tready),
@@ -190,6 +201,7 @@ module asp_top #(
         .m_egr_tdata         (tlp_tx_data),
         .m_egr_tvalid        (tlp_tx_valid),
         .m_egr_tready        (tlp_tx_ready),
+        .o_egr_count         (egress_count),
         .s_wb_cpl_tdata      (wb_cpl_tdata),
         .s_wb_cpl_tvalid     (wb_cpl_tvalid),
         .s_wb_cpl_tready     (wb_cpl_tready),

@@ -1,5 +1,7 @@
 # Adding a Block
 
+[All documents](../README.md#documents)
+
 The rules are `[SPEC-FAB-03]` in [SPECIFICATION.md](SPECIFICATION.md). In order:
 
 1. **Spec first.** Add a `[SPEC-*]` requirement: registers, pins, behaviour and a LUT and flip-flop budget.

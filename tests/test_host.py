@@ -93,6 +93,7 @@ def test_axi_with_the_words_in_the_natural_order_is_silently_dropped():
     h.close()
 
 
+# @rule LINK-5
 def test_spi_rejects_a_bad_crc():
     h = FpgaHost.simulated("spi_fabric")
     h.write("sys_regs.scratch", 0x11111111)
@@ -104,6 +105,7 @@ def test_spi_rejects_a_bad_crc():
     h.close()
 
 
+# @rule LINK-8
 def test_tags_leave_room_for_the_firmware():
     """0xFF belongs to the E902 firmware and 0xFE to BoardTransport: a reply to either never reaches FpgaHost.
 

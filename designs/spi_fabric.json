@@ -9,6 +9,7 @@
     "rtl/spi/asp_spi_frontend.sv",
     "rtl/asp_axis_fifo.sv",
     "rtl/asp_router.sv",
+    "rtl/asp_tlp_fifo.sv",
     "rtl/asp_wishbone_master.sv"
   ],
   "blocks": [

@@ -1,0 +1,28 @@
+title: The six wires
+desc: CS and SCLK go from the A7Z to the FPGA. IO0 and IO1 carry data both ways. INT_REQ goes from the FPGA to the A7Z. Ground connects both boards. A7Z header pins 7, 11, 29, 31, 37 and 39; Tang Nano 20K pins 27, 28, 25, 26, 29 and GND.
+grid: {col: 230, row: 34, gap_x: 200, gap_y: 10}
+nodes:
+  - {id: a0, label: "CS (7, PB0)", at: [0, 0]}
+  - {id: a1, label: "SCLK (11, PB1)", at: [0, 1]}
+  - {id: a2, label: "IO0 (29, PB2)", at: [0, 2]}
+  - {id: a3, label: "IO1 (31, PB3)", at: [0, 3]}
+  - {id: a4, label: "INT_REQ (37, PM4)", at: [0, 4], kind: warn}
+  - {id: a5, label: "GND (39)", at: [0, 5], kind: muted}
+  - {id: f0, label: "CS (27)", at: [1, 0], kind: hw}
+  - {id: f1, label: "SCLK (28)", at: [1, 1], kind: hw}
+  - {id: f2, label: "IO0 (25)", at: [1, 2], kind: hw}
+  - {id: f3, label: "IO1 (26)", at: [1, 3], kind: hw}
+  - {id: f4, label: "INT_REQ (29)", at: [1, 4], kind: warn}
+  - {id: f5, label: "GND (any)", at: [1, 5], kind: muted}
+groups:
+  - {id: h, label: "Cubie A7Z header: host", contains: [a0, a1, a2, a3, a4, a5]}
+  - {id: g, label: "Tang Nano 20K", contains: [f0, f1, f2, f3, f4, f5], kind: hw}
+edges:
+  - {from: a0, to: f0}
+  - {from: a1, to: f1}
+  - {from: a2, to: f2, both: true}
+  - {from: a3, to: f3, both: true}
+  - {from: f4, to: a4, kind: warn}
+  - {from: a5, to: f5, arrow: false, kind: muted}
+notes:
+  - "Arrows show who drives. All signals are 3.3 V. Numbers are header pins on the A7Z and pin numbers on the Nano."
