@@ -1,6 +1,6 @@
 # Copyright (C) 2026 Tim Michals
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The 64-byte TLP ([SPEC-TLP-01], include/asp_tlp64.h): header 20 bytes, payload 40, footer 4. Big-endian."""
+"""The 64-byte TLP ([SPEC-TLP-01], include/asp_tlp64.h): header 20 bytes, payload 40, footer 4. Little-endian ([SPEC-TLP-ORDER-01])."""
 import struct
 from dataclasses import dataclass
 
@@ -23,13 +23,13 @@ class Tlp:
     payload: bytes = b""
 
     def pack(self) -> bytes:
-        return struct.pack(">BBBBIHHQ40s4x", self.type, self.flags, self.tag, self.channel, self.addr, self.len_dw,
+        return struct.pack("<BBBBIHHQ40s4x", self.type, self.flags, self.tag, self.channel, self.addr, self.len_dw,
                            self.seq, self.ts, self.payload[:40].ljust(40, b"\0"))
 
     @classmethod
     def unpack(cls, data: bytes) -> "Tlp":
-        t, f, tag, ch, addr, ln, seq, ts, payload = struct.unpack(">BBBBIHHQ40s4x", data)
+        t, f, tag, ch, addr, ln, seq, ts, payload = struct.unpack("<BBBBIHHQ40s4x", data)
         return cls(t, ch, addr, ln, tag, f, seq, ts, payload)
 
     def dword(self, i=0) -> int:
-        return struct.unpack_from(">I", self.payload, 4 * i)[0]
+        return struct.unpack_from("<I", self.payload, 4 * i)[0]

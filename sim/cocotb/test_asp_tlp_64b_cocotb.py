@@ -37,12 +37,12 @@ def pack_tlp(
     payload: bytes,
 ) -> bytes:
     padded = payload[:40].ljust(40, b"\x00")
-    data = struct.pack(">BBBBIHHQ40s", tlp_type, flags, tag, channel, addr, len_dw, seq, ts, padded)
-    return data + zlib.crc32(data).to_bytes(4, "big")
+    data = struct.pack("<BBBBIHHQ40s", tlp_type, flags, tag, channel, addr, len_dw, seq, ts, padded)
+    return data + zlib.crc32(data).to_bytes(4, "little")
 
 
 def unpack_tlp(data: bytes):
-    return struct.unpack(">BBBBIHHQ40sI", data)
+    return struct.unpack("<BBBBIHHQ40sI", data)
 
 
 async def send_dual_spi_burst(dut, cmd_byte: int, payload_bytes: bytes = b""):
@@ -170,7 +170,7 @@ async def test_inav_icm42688p_driver_sequence(dut):
         len_dw=1,
         seq=1,
         ts=0,
-        payload=struct.pack(">I", 0x0000001D),
+        payload=struct.pack("<I", 0x0000001D),
     )
     await send_dual_spi_burst(dut, 0xA1, mem_wr_addr_tlp)
 
@@ -185,7 +185,7 @@ async def test_inav_icm42688p_driver_sequence(dut):
         len_dw=1,
         seq=2,
         ts=0,
-        payload=struct.pack(">I", 0x00000005),
+        payload=struct.pack("<I", 0x00000005),
     )
     await send_dual_spi_burst(dut, 0xA1, mem_wr_ctrl_tlp)
 
@@ -271,7 +271,7 @@ async def test_fpga_live_gui_stream(dut):
     mem_wr_addr_tlp = pack_tlp(
         tlp_type=0x02, flags=0, tag=0, channel=0x01,
         addr=0x40000104, len_dw=1, seq=1, ts=0,
-        payload=struct.pack(">I", 0x0000001D),
+        payload=struct.pack("<I", 0x0000001D),
     )
     await send_dual_spi_burst(dut, 0xA1, mem_wr_addr_tlp)
 
@@ -279,7 +279,7 @@ async def test_fpga_live_gui_stream(dut):
     mem_wr_ctrl_tlp = pack_tlp(
         tlp_type=0x02, flags=0, tag=0, channel=0x01,
         addr=0x40000100, len_dw=1, seq=2, ts=0,
-        payload=struct.pack(">I", 0x00000005),
+        payload=struct.pack("<I", 0x00000005),
     )
     await send_dual_spi_burst(dut, 0xA1, mem_wr_ctrl_tlp)
 

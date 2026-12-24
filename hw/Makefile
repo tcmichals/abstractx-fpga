@@ -9,7 +9,7 @@ GOWIN_PACK = $(TOOLS_DIR)/gowin_pack
 # Build directories
 BUILD_DIR = build_hw
 
-.PHONY: all tang9k clean primer20k primer25k tang_nano20k tang_nano20k_fit
+.PHONY: all tang9k clean primer20k primer25k tang_nano20k tang_nano20k_fit tang_nano20k_link
 
 all: tang9k primer20k primer25k tang_nano20k
 
@@ -82,7 +82,7 @@ $(BUILD_DIR)/tang_nano20k_pnr.json: $(BUILD_DIR)/tang_nano20k.json hw/tang_nano2
 		--vopt cst=hw/tang_nano20k/tang_nano20k.cst
 
 $(BUILD_DIR)/tang_nano20k.fs: $(BUILD_DIR)/tang_nano20k_pnr.json
-	$(GOWIN_PACK) -d $(TN20_DEVICE) -o $@ $<
+	$(GOWIN_PACK) -d $(TN20_FAMILY) -o $@ $<
 
 # Fit/timing measurement only: same design, arbitrary plain pins
 # (hw/tang_nano20k/gen_fitonly_cst.py). Never wire hardware to this bitstream.
@@ -95,6 +95,29 @@ $(BUILD_DIR)/tang_nano20k_fit_pnr.json: $(BUILD_DIR)/tang_nano20k.json hw/tang_n
 		--freq 27 \
 		--vopt family=$(TN20_FAMILY) \
 		--vopt cst=hw/tang_nano20k/tang_nano20k_fitonly.cst
+
+# Cubie A7Z: SPI, INT_REQ, motors, RC, LEDs.
+# @impl [SPEC-TN20K-04] hw/tang_nano20k/SPECIFICATION.md
+tang_nano20k_link: $(BUILD_DIR)/tang_nano20k_link.fs
+
+$(BUILD_DIR)/tang_nano20k_link.json: hw/tang_nano20k/top_tang_nano20k_link.sv $(TN20_RTL)
+	mkdir -p $(BUILD_DIR)
+	TOP_MODULE=top_tang_nano20k_link \
+	BOARD_TOP_FILE=hw/tang_nano20k/top_tang_nano20k_link.sv \
+	OUTPUT_JSON=$@ \
+	$(YOSYS) -p "tcl hw/common/gowin_synth.tcl"
+
+$(BUILD_DIR)/tang_nano20k_link_pnr.json: $(BUILD_DIR)/tang_nano20k_link.json hw/tang_nano20k/tang_nano20k_link.cst
+	$(NEXTPNR) --device $(TN20_DEVICE) \
+		--json $< \
+		--write $@ \
+		--freq 108 \
+		--vopt family=$(TN20_FAMILY) \
+		--vopt cst=hw/tang_nano20k/tang_nano20k_link.cst \
+		--vopt sspi_as_gpio
+
+$(BUILD_DIR)/tang_nano20k_link.fs: $(BUILD_DIR)/tang_nano20k_link_pnr.json
+	$(GOWIN_PACK) -d $(TN20_FAMILY) --sspi_as_gpio -o $@ $<
 
 # --- Tang Primer 25K, the Cubie A7Z's motor and RC board ([SPEC-TP25K-01]) ---
 # @impl [SPEC-TP25K-01] hw/primer25k/SPECIFICATION.md

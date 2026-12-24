@@ -192,7 +192,7 @@ typedef struct __attribute__((packed)) {
 
 /*
  * Portable 64-Byte TLP Packed Structure
- * Big-Endian Wire Layout
+ * Little-endian wire layout ([SPEC-TLP-ORDER-01])
  */
 typedef struct __attribute__((packed, aligned(64))) {
     uint8_t  type;            /* TLP operation type */
@@ -207,7 +207,7 @@ typedef struct __attribute__((packed, aligned(64))) {
     uint16_t sequence;        /* Sequence counter */
     uint64_t timestamp_ns;    /* 64-bit nanosecond hardware timestamp */
     uint8_t  payload[40];     /* Data payload (zero-padded if < 40B) */
-    uint32_t crc32;           /* IEEE 802.3 CRC32 checksum */
+    uint32_t crc32;           /* IEEE 802.3 CRC32 of bytes 0..59, little-endian */
 } asp_tlp64_t;
 
 #ifdef __cplusplus

@@ -46,6 +46,12 @@ module asp_imu_auto_dma (
 
     localparam logic [31:0] IMU_WB_BASE = 32'h40000100;
 
+    // Byte 0 of the packet is at [511:504]; fields and register values are little-endian.
+    // @impl [SPEC-TLP-ORDER-01] docs/tier2_contracts/TLP_BUS_SPECIFICATION.md
+    function automatic logic [15:0] le16(input logic [15:0] v); le16 = {v[7:0], v[15:8]}; endfunction
+    function automatic logic [31:0] le32(input logic [31:0] v); le32 = {v[7:0], v[15:8], v[23:16], v[31:24]}; endfunction
+    function automatic logic [63:0] le64(input logic [63:0] v); le64 = {le32(v[31:0]), le32(v[63:32])}; endfunction
+
     // Registers
     logic        auto_dma_en;
     logic        int_polarity;    // 0 = Active Low, 1 = Active High
@@ -309,15 +315,15 @@ module asp_imu_auto_dma (
                         // DW0: Type=0x10 (DMA_Stream), Flags=0x00, Tag=0x00, Channel=0x02 (TELEMETRY)
                         8'h10, 8'h00, 8'h00, 8'h02,
                         // DW1: Target Address = 0x40000100 (Wishbone Device Base Address Parity!)
-                        IMU_WB_BASE,
+                        le32(IMU_WB_BASE),
                         // DW2: Length = 4 DWs (14B payload), Seq = DRDY sequence
-                        16'd4, active_sample_sequence,
+                        le16(16'd4), le16(active_sample_sequence),
                         // DW3-DW4: Latched Hardware Timestamp (64-bit)
-                        latched_timestamp,
-                        // DW5-DW8: Captured 14 Bytes raw IMU payload + 2 Bytes zero-padding
+                        le64(latched_timestamp),
+                        // DW5-DW8: Captured 14 Bytes raw IMU payload, in the sensor's order, + 2 Bytes zero-padding
                         captured_sensor_data[111:0], 16'h0000,
                         // DW9-DW10: SPI completion timestamp
-                        completion_timestamp,
+                        le64(completion_timestamp),
                         // DW11-DW14: Unused payload zero-padded (16 Bytes)
                         128'd0,
                         // DW15: trusted-internal transport footer (reserved zero)

@@ -99,6 +99,35 @@ not guessed.
   `gen_fitonly_cst.py`; that bitstream must never be wired to hardware.
 * **Verified by**: `fpga-build`, `rtl-lint`. **Status**: not written.
 
+### `[SPEC-TN20K-04]` Design for the Cubie A7Z
+* **Requirement**: `make -f hw/Makefile tang_nano20k_link` builds a design with the SPI link, `INT_REQ`, 4 DShot motors,
+  6 RC PWM inputs, the NeoPixel strip and the board LEDs (owner, 2026-12-24). Clock 108 MHz from the PLL, power-on reset, one dummy byte ([SPEC-TLP-TURN-01]).
+
+  | Signal | FPGA pin | A7Z header pin |
+  | :--- | :--- | :--- |
+  | CS | 27 | 7 (PB0) |
+  | SCLK | 28 | 11 (PB1) |
+  | IO0 | 25 | 29 (PB2) |
+  | IO1 | 26 | 31 (PB3) |
+  | `INT_REQ` | 29 | 37 (PM4) |
+  | NeoPixel strip DIN | 80 | none; the SD slot stays empty |
+  | On-board WS2812, same data | 79 | none |
+  | Motors 1 to 4 | 42, 41, 56, 54 | none |
+  | RC channels 1 to 6 | 48, 55, 85, 77, 30, 31 | none; 3.3 V only |
+
+  IO0 and IO1 use 4 mA and slow edges, and `CS_FILTER = 6` ([SPEC-TLP-CS-01]). The boards need a ground wire between them.
+
+  The five link wires are in a row, 8th to 12th position of the left row from USB. Pins 54 to 56 are also configuration
+  pins: the build needs `sspi_as_gpio`.
+
+  Each motor pin needs a resistor to GND (10k): the pins' level before the design loads is not known.
+
+  The six board LEDs (pins 15 to 20) are for debugging: `SYS_LED_CTRL` (`0x4000000C`) bits 0 to 5, 0 = on. After reset only
+  LED 0 is on.
+
+  Sources: Sipeed schematics 3921 and 3923 (LCD nets; the LCD connector stays empty), Radxa A7Z v2.00 sheet 14.
+* **Verified by**: `fpga-build` (2026-12-24: 128 MHz) and on the bench the same day: 20,001 of 20,001 round trips at 10 MHz, twice; board LEDs and NeoPixels seen by the owner. Motors and RC inputs not tested on a board yet.
+
 ### `[SPEC-TN20K-03]` Feature Set and Resource Budget
 * **Feature set** (decided 2026-10-14):
 

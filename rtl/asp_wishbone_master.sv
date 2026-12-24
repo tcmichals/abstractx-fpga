@@ -63,6 +63,11 @@ module asp_wishbone_master (
     logic [31:0] payload_words [0:8];
     logic [3:0]  burst_idx;
 
+    // Byte 0 of the packet is at [511:504]; fields and register values are little-endian.
+    // @impl [SPEC-TLP-ORDER-01] docs/tier2_contracts/TLP_BUS_SPECIFICATION.md
+    function automatic logic [15:0] le16(input logic [15:0] v); le16 = {v[7:0], v[15:8]}; endfunction
+    function automatic logic [31:0] le32(input logic [31:0] v); le32 = {v[7:0], v[15:8], v[23:16], v[31:24]}; endfunction
+
     assign wb_sel_o = 4'hF; // 32-bit word select
 
     always_ff @(posedge clk or negedge rst_n) begin
@@ -106,21 +111,21 @@ module asp_wishbone_master (
                         tlp_type         <= s_tlp_tdata[511:504]; // DW0: Type
                         tlp_tag          <= s_tlp_tdata[495:488]; // DW0: Tag
                         tlp_channel      <= s_tlp_tdata[487:480]; // DW0: Channel
-                        tlp_addr         <= s_tlp_tdata[479:448]; // DW1: Target Address
-                        tlp_len          <= s_tlp_tdata[447:432]; // DW2: Length DW
+                        tlp_addr         <= le32(s_tlp_tdata[479:448]); // DW1: Target Address
+                        tlp_len          <= le16(s_tlp_tdata[447:432]); // DW2: Length DW
                         tlp_seq          <= s_tlp_tdata[431:416]; // DW2: Sequence
                         tlp_ts           <= s_tlp_tdata[415:352]; // DW3-4: Timestamp
-                        write_data_latch <= s_tlp_tdata[351:320]; // DW5: Write data payload (DWORD 0)
+                        write_data_latch <= le32(s_tlp_tdata[351:320]); // DW5: Write data payload (DWORD 0)
                         
-                        payload_words[0] <= s_tlp_tdata[351:320]; // DW5
-                        payload_words[1] <= s_tlp_tdata[319:288]; // DW6
-                        payload_words[2] <= s_tlp_tdata[287:256]; // DW7
-                        payload_words[3] <= s_tlp_tdata[255:224]; // DW8
-                        payload_words[4] <= s_tlp_tdata[223:192]; // DW9
-                        payload_words[5] <= s_tlp_tdata[191:160]; // DW10
-                        payload_words[6] <= s_tlp_tdata[159:128]; // DW11
-                        payload_words[7] <= s_tlp_tdata[127:96];  // DW12
-                        payload_words[8] <= s_tlp_tdata[95:64];   // DW13
+                        payload_words[0] <= le32(s_tlp_tdata[351:320]); // DW5
+                        payload_words[1] <= le32(s_tlp_tdata[319:288]); // DW6
+                        payload_words[2] <= le32(s_tlp_tdata[287:256]); // DW7
+                        payload_words[3] <= le32(s_tlp_tdata[255:224]); // DW8
+                        payload_words[4] <= le32(s_tlp_tdata[223:192]); // DW9
+                        payload_words[5] <= le32(s_tlp_tdata[191:160]); // DW10
+                        payload_words[6] <= le32(s_tlp_tdata[159:128]); // DW11
+                        payload_words[7] <= le32(s_tlp_tdata[127:96]);  // DW12
+                        payload_words[8] <= le32(s_tlp_tdata[95:64]);   // DW13
                         state            <= ST_DECODE;
                     end
                 end
@@ -176,13 +181,13 @@ module asp_wishbone_master (
                         // DW0: Type=0x03 (CplD), Flags=0x00, Tag=tlp_tag, Channel=tlp_channel
                         TYPE_CPL_D, 8'h00, tlp_tag, tlp_channel,
                         // DW1: Target Address = tlp_addr
-                        tlp_addr,
+                        le32(tlp_addr),
                         // DW2: Length = 1 DW, Seq = tlp_seq
-                        16'd1, tlp_seq,
-                        // DW3-DW4: Timestamp
+                        le16(16'd1), tlp_seq,
+                        // DW3-DW4: Timestamp (sequence and timestamp go back as they came)
                         tlp_ts,
                         // DW5: Read Data payload
-                        read_data_latch,
+                        le32(read_data_latch),
                         // DW6-DW14: Zero-padding (36 Bytes)
                         288'd0,
                         // DW15: trusted-internal transport footer (reserved zero)

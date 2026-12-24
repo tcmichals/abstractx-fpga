@@ -1,0 +1,55 @@
+// Tang Nano 20K link test ([SPEC-TN20K-04]). Pins from the 3921 and 3923 schematics (LCD nets, same on both).
+// Leave the LCD connector empty. A7Z header pins in the comments.
+IO_LOC "i_clk" 4;
+IO_PORT "i_clk" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+IO_LOC "i_spi_cs_n" 27;
+IO_PORT "i_spi_cs_n" IO_TYPE=LVCMOS33 PULL_MODE=UP; // A7Z 7, PB0
+IO_LOC "i_spi_sclk" 28;
+IO_PORT "i_spi_sclk" IO_TYPE=LVCMOS33 PULL_MODE=DOWN; // A7Z 11, PB1
+IO_LOC "io_spi_io0" 25;
+IO_PORT "io_spi_io0" IO_TYPE=LVCMOS33 PULL_MODE=DOWN DRIVE=4 SLEW_RATE=SLOW; // A7Z 29, PB2
+IO_LOC "io_spi_io1" 26;
+IO_PORT "io_spi_io1" IO_TYPE=LVCMOS33 PULL_MODE=DOWN DRIVE=4 SLEW_RATE=SLOW; // A7Z 31, PB3
+IO_LOC "o_int_req" 29;
+IO_PORT "o_int_req" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8; // A7Z 37, PM4
+// Board LEDs 0..5, on = low
+IO_LOC "o_led_n[0]" 15;
+IO_PORT "o_led_n[0]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_LOC "o_led_n[1]" 16;
+IO_PORT "o_led_n[1]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_LOC "o_led_n[2]" 17;
+IO_PORT "o_led_n[2]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_LOC "o_led_n[3]" 18;
+IO_PORT "o_led_n[3]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_LOC "o_led_n[4]" 19;
+IO_PORT "o_led_n[4]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_LOC "o_led_n[5]" 20;
+IO_PORT "o_led_n[5]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// Strip DIN. Shared with the SD slot (10k pull-up): leave the slot empty.
+IO_LOC "o_neopixel_pin" 80;
+IO_PORT "o_neopixel_pin" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
+// On-board WS2812
+IO_LOC "o_neopixel_board" 79;
+IO_PORT "o_neopixel_board" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
+// Motors 1..4: right row, 5th to 8th from USB. A 10k resistor to GND on each keeps it low before the design loads.
+IO_LOC "o_motor_pins[0]" 42;
+IO_PORT "o_motor_pins[0]" IO_TYPE=LVCMOS33 PULL_MODE=DOWN DRIVE=8;
+IO_LOC "o_motor_pins[1]" 41;
+IO_PORT "o_motor_pins[1]" IO_TYPE=LVCMOS33 PULL_MODE=DOWN DRIVE=8;
+IO_LOC "o_motor_pins[2]" 56;
+IO_PORT "o_motor_pins[2]" IO_TYPE=LVCMOS33 PULL_MODE=DOWN DRIVE=8;
+IO_LOC "o_motor_pins[3]" 54;
+IO_PORT "o_motor_pins[3]" IO_TYPE=LVCMOS33 PULL_MODE=DOWN DRIVE=8;
+// RC channels 1..6, 3.3 V only
+IO_LOC "i_pwm_pins[0]" 48;
+IO_PORT "i_pwm_pins[0]" IO_TYPE=LVCMOS33 PULL_MODE=DOWN;
+IO_LOC "i_pwm_pins[1]" 55;
+IO_PORT "i_pwm_pins[1]" IO_TYPE=LVCMOS33 PULL_MODE=DOWN;
+IO_LOC "i_pwm_pins[2]" 85;
+IO_PORT "i_pwm_pins[2]" IO_TYPE=LVCMOS33 PULL_MODE=DOWN;
+IO_LOC "i_pwm_pins[3]" 77;
+IO_PORT "i_pwm_pins[3]" IO_TYPE=LVCMOS33 PULL_MODE=DOWN;
+IO_LOC "i_pwm_pins[4]" 30;
+IO_PORT "i_pwm_pins[4]" IO_TYPE=LVCMOS33 PULL_MODE=DOWN;
+IO_LOC "i_pwm_pins[5]" 31;
+IO_PORT "i_pwm_pins[5]" IO_TYPE=LVCMOS33 PULL_MODE=DOWN;

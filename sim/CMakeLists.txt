@@ -2,6 +2,7 @@
 add_cocotb_test(sim-test-reg-bank     asp_spi_reg_bank       test_abstractx_axis_cocotb)
 add_cocotb_test(sim-test-spi-frontend asp_spi_frontend       test_asp_spi_frontend_cocotb)
 add_cocotb_test(sim-test-spi-frontend-single asp_spi_frontend test_asp_spi_frontend_single_cocotb SIM_PARAMS=-GDUAL_SPI_ENABLE=0)
+add_cocotb_test(sim-test-spi-pins     asp_spi_frontend       test_asp_spi_pins_cocotb "SIM_PARAMS=-GDUAL_TURNAROUND=4 -GCS_FILTER=6")
 add_cocotb_test(sim-test-axis-fifo    asp_axis_fifo          test_asp_axis_fifo_cocotb)
 add_cocotb_test(sim-test-router       asp_router             test_asp_router_cocotb)
 add_cocotb_test(sim-test-sys-regs     asp_sys_regs           test_asp_sys_regs_cocotb)

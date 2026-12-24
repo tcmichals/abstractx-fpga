@@ -17,32 +17,16 @@ SYS_VERSION = 0xA1B2C3D4
 
 def pack_tlp_int(tlp_type: int, flags: int, tag: int, channel: int, addr: int, len_dw: int, seq: int, ts: int, write_data: int = 0, write_words: list = None) -> int:
     """Packs fields into a 512-bit integer representing a 64-byte TLP vector."""
-    dw0 = (tlp_type << 24) | (flags << 16) | (tag << 8) | channel
-    dw1 = addr & 0xFFFFFFFF
-    dw2 = ((len_dw & 0xFFFF) << 16) | (seq & 0xFFFF)
-    dw3_4 = ts & 0xFFFFFFFFFFFFFFFF
-
-    tlp_val = (dw0 << 480) | (dw1 << 448) | (dw2 << 416) | (dw3_4 << 352)
-    if write_words:
-        for i, w in enumerate(write_words[:9]):
-            tlp_val |= ((w & 0xFFFFFFFF) << (320 - i * 32))
-    else:
-        tlp_val |= ((write_data & 0xFFFFFFFF) << 320)
-    return tlp_val
-
+    words = write_words[:9] if write_words else [write_data]
+    payload = b"".join(struct.pack("<I", w & 0xFFFFFFFF) for w in words)
+    frame = struct.pack("<BBBBIHHQ40s4x", tlp_type, flags, tag, channel, addr, len_dw, seq, ts, payload)
+    return int.from_bytes(frame, "big")     # byte 0 at [511:504]
 
 
 def unpack_cpl_tlp(tlp_val: int):
     """Extracts fields from 512-bit integer CplD TLP."""
-    tlp_type = (tlp_val >> 504) & 0xFF
-    tag      = (tlp_val >> 488) & 0xFF
-    channel  = (tlp_val >> 480) & 0xFF
-    addr     = (tlp_val >> 448) & 0xFFFFFFFF
-    len_dw   = (tlp_val >> 432) & 0xFFFF
-    seq      = (tlp_val >> 416) & 0xFFFF
-    ts       = (tlp_val >> 352) & 0xFFFFFFFFFFFFFFFF
-    read_data = (tlp_val >> 320) & 0xFFFFFFFF
-    return tlp_type, tag, channel, addr, len_dw, seq, ts, read_data
+    t, _, tag, channel, addr, len_dw, seq, ts, data = struct.unpack("<BBBBIHHQI36x4x", tlp_val.to_bytes(64, "big"))
+    return t, tag, channel, addr, len_dw, seq, ts, data
 
 
 async def reset(dut):

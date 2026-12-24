@@ -125,8 +125,9 @@ flowchart LR
 * **Requirement**: `abstractx-fpga-studio` is a desktop tool in the same style as AbstractX Studio (Dear ImGui through `imgui-bundle`), and works on any `FpgaHost`:
   choose a design, run, pause and step clocks; a register view built from the cores' JSON files, with reads and writes; a TLP log for both directions;
   and a pin view showing motors, NeoPixel, PWM and SPI as a timeline. A test drives the real GUI headless.
-* **Status**: specified, not built.
-* **Verified by**: `host-tests`
+* **Requirement**: it has controls for the board LEDs and the NeoPixels, and shows the RC inputs. It shows the motor registers but never writes them.
+* **Status**: built: lights, RC inputs and the register view, on the simulator and on a Cubie A7Z over ssh. Not built: choosing a design, clock control, TLP log, pin view.
+* **Verified by**: `host-tests` (`tests/test_studio.py` clicks the real window)
 * **Implementation Target**: `src/axfpga/studio.py`
 
 ### `[SPEC-FAB-08]` Designs and Cores Are Described in JSON
@@ -152,3 +153,13 @@ flowchart LR
 * **Verified by**: `cocotb-regression` (`test_asp_wishbone_master_cocotb`) and the steady-state test in `tests/test_host.py`
 * **Implementation Target**: `rtl/asp_wishbone_master.sv`
 
+### `[SPEC-FAB-13]` The FPGA Behind a Cubie A7Z
+* **Requirement**: `BoardTransport` carries whole TLPs over ssh to the A7Z, through RPMsg to the E902 (`fpga_link_app`) and over Dual-SPI to the FPGA. The E902 adds and
+  checks the CRC. Nothing has to be installed on the A7Z.
+* **Requirement**: `Lights` drives the six board LEDs and up to 31 NeoPixels and never writes a motor register. One colour is limited to 64 of 255.
+* **Requirement**: after every 4 packets `BoardTransport` waits for the answer to a read of its own (tag `0xFE`), because the E902 queues only 8 and drops the rest.
+  `FpgaHost` uses tags 0 to `0xFD`; `0xFF` is the E902 firmware's. On the bench, 2026-12-24: 2,184 of 2,184 reads answered in bursts of 8 reads and 8 writes.
+* **Known fault**: a read or write of an address no block decodes never ends, and the link stays dead until the FPGA is loaded again (`asp_wishbone_master` waits for an acknowledge).
+* **Known fault**: `asp_neopixel_core` uses bit 0 of its control register both as enable and as part of the pixel count, so an even count sends one pixel more.
+* **Verified by**: `host-tests` (`Lights` on the simulator); on the bench, 2026-12-24: Tang Nano 20K, 9 pixels, seen by the owner.
+* **Implementation Target**: `src/axfpga/board.py`, `src/axfpga/lights.py`, `tools/led_test.py`

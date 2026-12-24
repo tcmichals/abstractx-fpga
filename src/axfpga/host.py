@@ -15,7 +15,7 @@ TRANSPORTS = {"spi": SpiTransport, "axi": AxiTransport}
 class FpgaHost:
     def __init__(self, transport):
         self.t = transport
-        self.tag = 0
+        self.tag = 0           # 0..0xFD: 0xFE is BoardTransport's, 0xFF the E902 firmware's
         self.log = []          # ("tx" | "rx", Tlp)
         self.streams = []      # TLPs that arrived while waiting for a completion
 
@@ -50,12 +50,12 @@ class FpgaHost:
         return tlp
 
     def write_reg(self, addr, value):
-        self.tag = (self.tag + 1) & 0xFF
-        self.send(Tlp(MEM_WR, addr=addr, tag=self.tag, payload=struct.pack(">I", value)))
+        self.tag = (self.tag + 1) % 0xFE
+        self.send(Tlp(MEM_WR, addr=addr, tag=self.tag, payload=struct.pack("<I", value)))
         self.sim.step(50)
 
     def read_reg(self, addr, limit=2000):
-        self.tag = (self.tag + 1) & 0xFF
+        self.tag = (self.tag + 1) % 0xFE
         tag = self.tag
         self.send(Tlp(MEM_RD, addr=addr, tag=tag))
         for _ in range(limit):

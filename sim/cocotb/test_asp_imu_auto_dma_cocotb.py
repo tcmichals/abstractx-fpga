@@ -132,7 +132,7 @@ async def direct_spi_and_auto_dma_contract(dut):
     await with_timeout(RisingEdge(dut.m_imu_stream_tvalid), 20, "us")
     first_frame = tlp_bytes(dut)
     assert first_frame[0:4] == bytes((0x10, 0, 0, 2))
-    assert int.from_bytes(first_frame[10:12], "big") == 0
+    assert int.from_bytes(first_frame[10:12], "little") == 0
     assert first_frame[20:34] == bytes([0xFF] * 14)
     assert first_frame[34:36] == b"\x00\x00"
     await ClockCycles(dut.clk, 5)
@@ -149,7 +149,7 @@ async def direct_spi_and_auto_dma_contract(dut):
     await pulse_drdy(dut)
     await with_timeout(RisingEdge(dut.m_imu_stream_tvalid), 20, "us")
     second_frame = tlp_bytes(dut)
-    assert int.from_bytes(second_frame[10:12], "big") == 2
+    assert int.from_bytes(second_frame[10:12], "little") == 2
     dut.m_imu_stream_tready.value = 1
     await RisingEdge(dut.clk)
     await Timer(1, unit="ns")

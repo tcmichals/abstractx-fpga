@@ -9,6 +9,12 @@ authors = [{ name = "Tim Michals", email = "tcmichals@gmail.com" }]
 requires-python = ">=3.11"
 dependencies = []
 
+[project.optional-dependencies]
+studio = ["imgui-bundle>=1.92"]
+
+[project.scripts]
+abstractx-fpga-studio = "axfpga.studio:main"
+
 [dependency-groups]
 dev = ["pytest>=8"]
 

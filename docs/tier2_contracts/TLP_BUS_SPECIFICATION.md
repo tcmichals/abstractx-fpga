@@ -92,7 +92,7 @@ The address map is `[SPEC-FAB-04]` in `docs/SPECIFICATION.md`.
 ## 4. Requirement Traceability
 
 ### `[SPEC-TLP-CRC-01]` External SPI CRC and Internal Footer
-* SPI/Dual-SPI ingress frames MUST carry the IEEE 802.3 CRC32 of wire bytes 0–59 in big-endian byte order at bytes 60–63. The receiver MUST validate the CRC before asserting the internal TLP valid signal.
+* SPI/Dual-SPI ingress frames MUST carry the IEEE 802.3 CRC32 of wire bytes 0–59 in little-endian byte order at bytes 60–63 (byte 60 = CRC bits 7:0). The receiver MUST validate the CRC before asserting the internal TLP valid signal.
 * After successful validation, the receiver MUST pass bytes 0–59 unchanged and replace bytes 60–63 with zeroes, because CRC is limited to the external transport boundary and the internal TLP footer is reserved.
 * SPI/Dual-SPI egress MUST compute the wire CRC over internal bytes 0–59 and transmit it in bytes 60–63, regardless of the internal reserved-footer value.
 * The CRC MUST be computed incrementally, at most one byte (8 bit-steps) per clock: on ingress each received byte updates a running CRC register; on egress each byte updates it as it leaves, and bytes 60–63 come from that register. A single-cycle CRC over all 60 bytes is not allowed: it unrolls 480 bit-steps into one combinational path (measured 2026-10-14 on GW2A-18: Fmax 13.7 MHz, below the Tang Nano 20K's 27 MHz clock).
@@ -100,6 +100,31 @@ The address map is `[SPEC-FAB-04]` in `docs/SPECIFICATION.md`.
 * **Refines**: `[SPEC-TLP-01]`
 * **Method**: `Test`
 * **Verified by**: `cocotb-regression` (`test_asp_spi_frontend_cocotb`, `test_asp_tlp_64b_cocotb`: CRC checked against `zlib.crc32`), `fpga-fit` (Fmax)
+
+### `[SPEC-TLP-ORDER-01]` Byte order: as AbstractX
+* **Requirement**: header fields, register values in the payload and the CRC are little-endian, as in AbstractX's
+  `TLP_BUS_SPECIFICATION.md` 1.0 (owner decisions 2026-11-05 and 2026-11-06). Sensor and stream bytes keep the sensor's order.
+  Address `0x40000008` is `08 00 00 40` at bytes 4 to 7. Until 2026-12-24 this repository was big-endian, so AbstractX's packets
+  would have failed the CRC check.
+* **Requirement**: inside the RTL, byte 0 of a packet is at `[511:504]`; only the values are swapped.
+* **Method**: `Test`
+* **Verified by**: `cocotb-regression` (`test_asp_wishbone_master_cocotb`, `test_asp_tlp_64b_cocotb`, `test_asp_spi_frontend_cocotb`), `host-tests`
+
+### `[SPEC-TLP-TURN-01]` Who drives the data wires in a dual read
+* **Requirement**: with `DUAL_TURNAROUND = 4`, the first byte of a dual read (`0xA0`, `0xA2`) is a dummy byte: nobody
+  drives it and the host drops it. The FPGA must not drive before the end of that byte, because the host may still
+  drive IO0 after the command. The default, 0, keeps the old frame without a dummy byte; there both ends can drive IO0.
+* **Requirement**: the FPGA drives the last bits of a read until CS goes high.
+* **Method**: `Test`
+* **Verified by**: `cocotb-regression` (`test_asp_spi_pins_cocotb`: 108 MHz clock, 10 MHz SCLK, 15 ns delay). Not measured on a board.
+
+### `[SPEC-TLP-CS-01]` Short spikes on CS
+* **Requirement**: CS counts as released only after `CS_FILTER` more FPGA clocks high. The default, 0, has no filter.
+  The host keeps CS high longer than that between transfers.
+* **Why**: on the bench (Tang Nano 20K, jumper wires, 2026-12-24) IO0 and IO1 switching together at 8 mA put spikes on
+  CS that the FPGA read as high, and every packet read stopped after its first `11` pair. One line alone did not.
+* **Method**: `Test`
+* **Verified by**: `cocotb-regression` (`test_asp_spi_pins_cocotb`: spikes of 5 to 38 ns after every bit pair, `CS_FILTER = 6` at 108 MHz).
 
 ```mermaid
 flowchart LR

@@ -50,7 +50,7 @@ class SpiTransport:
 
     def write(self, tlp):
         body = tlp[:60]
-        self.write_raw(body + zlib.crc32(body).to_bytes(4, "big"))
+        self.write_raw(body + zlib.crc32(body).to_bytes(4, "little"))
 
     def pending(self):
         return bool(self.s.get("o_int_req"))
@@ -73,7 +73,7 @@ class SpiTransport:
         frame = bytes(rx)
         if frame == bytes(64):
             return None
-        if zlib.crc32(frame[:60]) != int.from_bytes(frame[60:], "big"):
+        if zlib.crc32(frame[:60]) != int.from_bytes(frame[60:], "little"):
             raise ValueError("bad CRC on an egress frame")
         return frame[:60] + bytes(4)
 

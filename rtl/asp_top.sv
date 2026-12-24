@@ -18,6 +18,8 @@
 module asp_top #(
     // @impl [SPEC-FPGA-CLK-01] [SPEC-TN20K-03] hw/tang_nano20k/SPECIFICATION.md
     parameter bit DUAL_SPI_ENABLE = 1'b1,
+    parameter int DUAL_TURNAROUND = 0,   // [SPEC-TLP-TURN-01]
+    parameter int CS_FILTER = 0,         // [SPEC-TLP-CS-01]
     // Real frequency of `clk`; DShot, WS2812 and PWM timing derive from it.
     // Every board top sets it explicitly. [SPEC-FPGA-CLK-01]
     parameter int CLK_FREQ_HZ    = 27_000_000,
@@ -119,7 +121,9 @@ module asp_top #(
     assign egress_count = tlp_tx_valid ? 8'h01 : 8'h00;
 
     asp_spi_frontend #(
-        .DUAL_SPI_ENABLE(DUAL_SPI_ENABLE)
+        .DUAL_SPI_ENABLE(DUAL_SPI_ENABLE),
+        .DUAL_TURNAROUND(DUAL_TURNAROUND),
+        .CS_FILTER      (CS_FILTER)
     ) u_spi_frontend (
         .clk             (clk),
         .rst_n           (sync_rst_n),

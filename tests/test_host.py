@@ -96,9 +96,21 @@ def test_axi_with_the_words_in_the_natural_order_is_silently_dropped():
 def test_spi_rejects_a_bad_crc():
     h = FpgaHost.simulated("spi_fabric")
     h.write("sys_regs.scratch", 0x11111111)
-    frame = bytearray(Tlp(MEM_WR, addr=h.design.addr("sys_regs.scratch"), payload=struct.pack(">I", 0x22222222)).pack())
+    frame = bytearray(Tlp(MEM_WR, addr=h.design.addr("sys_regs.scratch"), payload=struct.pack("<I", 0x22222222)).pack())
     frame[60:64] = b"\xde\xad\xbe\xef"
     h.t.write_raw(bytes(frame))
     h.sim.step(100)
     assert h.read("sys_regs.scratch") == 0x11111111, "a frame with a bad CRC changed a register"
+    h.close()
+
+
+def test_tags_leave_room_for_the_firmware():
+    """0xFF belongs to the E902 firmware and 0xFE to BoardTransport: a reply to either never reaches FpgaHost.
+
+    @verifies [SPEC-FAB-13] docs/SPECIFICATION.md
+    """
+    h = FpgaHost.simulated("spi_fabric")
+    for _ in range(300):
+        h.read("sys_regs.id_rev")
+    assert {t.tag for d, t in h.log if d == "tx"} == set(range(0xFE))
     h.close()

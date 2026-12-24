@@ -13,7 +13,15 @@
 // an egress TLP is ready in the FPGA output FIFO.
 
 module asp_spi_frontend #(
-    parameter bit DUAL_SPI_ENABLE = 1'b1
+    parameter bit DUAL_SPI_ENABLE = 1'b1,
+    // Dual reads: SCLK clocks between the command and the first data pair in which
+    // nobody drives, so the host can release IO0. 4 = one dummy byte.
+    // @impl [SPEC-TLP-TURN-01] docs/tier2_contracts/TLP_BUS_SPECIFICATION.md
+    parameter int DUAL_TURNAROUND = 0,
+    // CS counts as released only after this many more clocks high: spikes from
+    // IO0 and IO1 switching together must not end a read.
+    // @impl [SPEC-TLP-CS-01] docs/tier2_contracts/TLP_BUS_SPECIFICATION.md
+    parameter int CS_FILTER = 0
 ) (
     input  wire        clk,
     input  wire        rst_n,
@@ -59,7 +67,9 @@ module asp_spi_frontend #(
     // ------------------------------------------------------------------------
     // Pin Tristate & Synchronizer Logic
     // ------------------------------------------------------------------------
-    logic [2:0] cs_sync;
+    logic [1:0] cs_sync;
+    logic       cs_level;        // CS without short spikes
+    logic [3:0] cs_high_cnt;
     logic [2:0] sclk_sync;
     logic [1:0] io0_in_sync;
     logic [1:0] io1_in_sync;
@@ -86,9 +96,9 @@ module asp_spi_frontend #(
     logic sclk_rise;
     logic sclk_fall;
 
-    assign cs_active = ~cs_sync[2];
-    assign cs_fall   = (cs_sync[2:1] == 2'b10);
-    assign cs_rise   = (cs_sync[2:1] == 2'b01);
+    assign cs_active = ~cs_level;
+    assign cs_fall   = cs_level && !cs_sync[1];
+    assign cs_rise   = !cs_level && cs_sync[1] && (cs_high_cnt == 4'(CS_FILTER));
     assign sclk_rise = (sclk_sync[2:1] == 2'b01);
     assign sclk_fall = (sclk_sync[2:1] == 2'b10);
 
@@ -115,6 +125,7 @@ module asp_spi_frontend #(
     logic [511:0] rx_shift_reg;
     logic [511:0] tx_shift_reg;
     logic [31:0]  status_shift_reg;
+    logic [3:0]   turn_cnt;      // SCLK falling edges left before the FPGA drives
 
     logic         crc_err_flag;
     logic         overflow_flag;
@@ -144,7 +155,10 @@ module asp_spi_frontend #(
     logic        crc_rx_v;
     logic        crc_tx_v;
     logic        tx_empty;     // no TLP pending: send 64 zero bytes, no CRC
-    wire  [31:0] tx_crc_wire = tx_empty ? 32'd0 : ~tx_crc;
+    // On the wire the CRC is little-endian: byte 60 = bits 7:0.
+    function automatic logic [31:0] le32(input logic [31:0] v); le32 = {v[7:0], v[15:8], v[23:16], v[31:24]}; endfunction
+    wire  [31:0] tx_crc_wire = tx_empty ? 32'd0 : le32(~tx_crc);
+    wire  [31:0] rx_crc_wire = le32(~rx_crc);
 
     wire [511:0] rx_dual_complete =
         {rx_shift_reg[509:0], io1_in_sync[1], io0_in_sync[1]};
@@ -156,12 +170,19 @@ module asp_spi_frontend #(
     // Sync input signals
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
-            cs_sync     <= 3'b111;
+            cs_sync     <= 2'b11;
+            cs_level    <= 1'b1;
+            cs_high_cnt <= 4'd0;
             sclk_sync   <= 3'b000;
             io0_in_sync <= 2'b00;
             io1_in_sync <= 2'b00;
         end else begin
-            cs_sync     <= {cs_sync[1:0], i_cs_n};
+            cs_sync     <= {cs_sync[0], i_cs_n};
+            if (!cs_sync[1]) begin
+                cs_level    <= 1'b0;
+                cs_high_cnt <= 4'd0;
+            end else if (cs_high_cnt == 4'(CS_FILTER)) cs_level <= 1'b1;
+            else cs_high_cnt <= cs_high_cnt + 4'd1;
             sclk_sync   <= {sclk_sync[1:0], i_sclk};
             io0_in_sync <= {io0_in_sync[0], io_sdio0};
             io1_in_sync <= {io1_in_sync[0], io_sdio1};
@@ -179,6 +200,7 @@ module asp_spi_frontend #(
             rx_shift_reg     <= 512'd0;
             tx_shift_reg     <= 512'd0;
             status_shift_reg <= 32'd0;
+            turn_cnt         <= 4'd0;
             o_tlp_rx_data    <= 512'd0;
             o_tlp_rx_valid   <= 1'b0;
             o_tlp_tx_ready   <= 1'b0;
@@ -233,6 +255,7 @@ module asp_spi_frontend #(
                             cmd_shift <= {cmd_shift[6:0], io0_in_sync[1]};
                             if (bit_cnt == 4'd7) begin
                                 bit_cnt <= 4'd0;
+                                turn_cnt <= DUAL_SPI_ENABLE ? 4'(DUAL_TURNAROUND) : 4'd0;
                                 case ({cmd_shift[6:0], io0_in_sync[1]})
                                     CMD_READ_STATUS: begin
                                         state <= ST_STATUS_RESP;
@@ -263,7 +286,9 @@ module asp_spi_frontend #(
 
                     // Command 0xA0: Return 4-byte Status Vector
                     ST_STATUS_RESP: begin
-                        if (DUAL_SPI_ENABLE) begin
+                        if (turn_cnt != 4'd0) begin
+                            if (sclk_fall) turn_cnt <= turn_cnt - 4'd1;
+                        end else if (DUAL_SPI_ENABLE) begin
                             io0_oe <= 1'b1;
                             io1_oe <= 1'b1;
                             if (sclk_fall) begin
@@ -296,7 +321,7 @@ module asp_spi_frontend #(
                                 end
                                 if (clk_pulse_cnt == 9'd255) begin
                                     state <= ST_TLP_COMPLETE;
-                                    if (rx_dual_complete[31:0] == ~rx_crc) begin
+                                    if (rx_dual_complete[31:0] == rx_crc_wire) begin
                                         if (!o_tlp_rx_valid) begin
                                             o_tlp_rx_data  <= {rx_dual_complete[511:32], 32'd0};
                                             o_tlp_rx_valid <= 1'b1;
@@ -317,7 +342,7 @@ module asp_spi_frontend #(
                                 end
                                 if (clk_pulse_cnt == 9'd511) begin
                                     state <= ST_TLP_COMPLETE;
-                                    if (rx_single_complete[31:0] == ~rx_crc) begin
+                                    if (rx_single_complete[31:0] == rx_crc_wire) begin
                                         if (!o_tlp_rx_valid) begin
                                             o_tlp_rx_data  <= {rx_single_complete[511:32], 32'd0};
                                             o_tlp_rx_valid <= 1'b1;
@@ -335,7 +360,9 @@ module asp_spi_frontend #(
 
                     // Command 0xA2: Transmit 64-Byte Egress TLP Burst (512 bits)
                     ST_READ_TLP_BURST: begin
-                        if (DUAL_SPI_ENABLE) begin
+                        if (turn_cnt != 4'd0) begin
+                            if (sclk_fall) turn_cnt <= turn_cnt - 4'd1;
+                        end else if (DUAL_SPI_ENABLE) begin
                             io0_oe <= 1'b1;
                             io1_oe <= 1'b1;
                             if (sclk_fall) begin
@@ -391,9 +418,9 @@ module asp_spi_frontend #(
                         end
                     end
 
+                    // The host samples the last bits on the next rising edge: keep
+                    // driving them after a read. CS going high releases the pins.
                     ST_TLP_COMPLETE: begin
-                        io0_oe <= 1'b0;
-                        io1_oe <= 1'b0;
                         o_tlp_tx_ready <= 1'b0;
                     end
 

@@ -409,6 +409,11 @@ module asp_uart_core #(
     // Egress 64B TLP Stream Generator (RX FIFO -> Host/Router)
     // Automatically flushes 40-byte batch or upon line idle timeout
     // -------------------------------------------------------------------------
+    // Byte 0 of the packet is at [511:504]; fields and register values are little-endian.
+    // @impl [SPEC-TLP-ORDER-01] docs/tier2_contracts/TLP_BUS_SPECIFICATION.md
+    function automatic logic [15:0] le16(input logic [15:0] v); le16 = {v[7:0], v[15:8]}; endfunction
+    function automatic logic [31:0] le32(input logic [31:0] v); le32 = {v[7:0], v[15:8], v[23:16], v[31:24]}; endfunction
+    function automatic logic [63:0] le64(input logic [63:0] v); le64 = {le32(v[31:0]), le32(v[63:32])}; endfunction
     logic [15:0] tlp_seq_counter;
     wire  tlp_trigger = reg_auto_tlp_en && ((rx_count >= reg_tlp_batch_size) || (rx_count > 0 && rx_idle_strobe));
 
@@ -445,10 +450,11 @@ module asp_uart_core #(
                     // DW15: CRC / tail
                     m_tlp_tdata <= {
                         8'h10, 8'h00, 8'h00, 8'h05,
-                        UART_WB_BASE,
-                        16'd10, tlp_seq_counter,
-                        i_sys_timestamp,
-                        320'd0 // payload zero-initialized (or populated from buffer)
+                        le32(UART_WB_BASE),
+                        le16(16'd10), le16(tlp_seq_counter),
+                        le64(i_sys_timestamp),
+                        320'd0, // payload zero-initialized (or populated from buffer)
+                        32'd0   // DW15; without it the whole header sat 32 bits too low
                     };
                     tlp_seq_counter  <= tlp_seq_counter + 16'd1;
                     m_tlp_tvalid     <= 1'b1;
