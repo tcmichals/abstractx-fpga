@@ -1,0 +1,29 @@
+title: "abstractx-fpga today"
+desc: A host sends 64-byte packets over SPI or AXI. The transport is the only part that differs between boards. A queue, the router and the Wishbone master bring them to the register bus with its blocks. Answers and streams from the IMU and UART blocks go through an arbiter and a second queue back to the host.
+grid: {col: 200, row: 84, gap_x: 70, gap_y: 56}
+nodes:
+  - {id: mcu, label: "MCU or Linux", text: ["SPI or dual SPI"], at: [0, 0]}
+  - {id: ps, label: "Zynq processor", text: ["AXI"], at: [0, 1]}
+  - {id: spi, label: "SPI frontend", text: ["`asp_spi_frontend`", "commands, CRC32"], at: [1, 0], kind: accent}
+  - {id: axi, label: "AXI bridge", text: ["`asp_axi_lite_bridge`", "`asp_axi_dma`"], at: [1, 1], kind: accent}
+  - {id: router, label: "Router and queues", text: ["`asp_router`", "512 bits in one clock"], at: [2, 0.5], kind: hw}
+  - {id: wb, label: "Wishbone master", text: ["`asp_wishbone_master`", "packets to registers"], at: [3, 0.5], kind: hw}
+  - {id: bus, label: "Wishbone bus", text: ["decode in `asp_top`"], at: [3, 1.6], kind: hw}
+  - {id: sys, label: "System", text: ["`0x000`"], at: [0, 2.9], span: [0.72, 0.9], kind: soft}
+  - {id: imu, label: "IMU", text: ["`0x100`", "optional"], at: [0.75, 2.9], span: [0.72, 0.9], kind: soft}
+  - {id: dshot, label: "Motors", text: ["`0x200` DShot"], at: [1.5, 2.9], span: [0.72, 0.9], kind: soft}
+  - {id: pwm, label: "RC inputs", text: ["`0x300` PWM"], at: [2.25, 2.9], span: [0.72, 0.9], kind: soft}
+  - {id: uart, label: "UART", text: ["`0x500`"], at: [3, 2.9], span: [0.72, 0.9], kind: soft}
+  - {id: neo, label: "NeoPixel", text: ["`0x600`"], at: [3.75, 2.9], span: [0.72, 0.9], kind: soft}
+groups:
+  - {id: transport, label: "One per board", contains: [spi, axi], kind: accent}
+  - {id: blocks, label: "Blocks, addresses from 0x40000000", contains: [sys, imu, dshot, pwm, uart, neo], kind: muted}
+edges:
+  - {from: mcu, to: spi, both: true}
+  - {from: ps, to: axi, both: true}
+  - {from: spi, to: router, both: true, route: hvh}
+  - {from: axi, to: router, both: true, route: hvh}
+  - {from: router, to: wb, both: true}
+  - {from: wb, to: bus, both: true}
+  - {from: bus, to: blocks, both: true}
+notes: ["The IMU and UART blocks also send packets of their own through the router."]

@@ -12,27 +12,7 @@
 
 AbstractX establishes a universal, symmetrical data plane across FPGAs, microcontrollers, and Linux hosts using fixed **64-byte Transaction Layer Packets (TLP)**:
 
-```
- 0                   1                   2                   3
- 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1
-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-|  Packet Type  |     Flags     |      Tag       |    Channel    |  Byte 0..3 (Header)
-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-|                      Target Address                           |  Byte 4..7 (Header)
-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-|      Payload Length (DWORDs)  |          Sequence ID          |  Byte 8..11 (Header)
-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-|               Hardware Timestamp Low (Nanoseconds)            |  Byte 12..15 (Header)
-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-|               Hardware Timestamp High (Nanoseconds)           |  Byte 16..19 (Header)
-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-|                                                               |  Byte 20..59 (Payload)
-|               Binary CTF 1.8 Payload (40 Bytes)               |
-|                                                               |
-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-|              Transport Integrity / Reserved Footer           |  Byte 60..63 (Footer)
-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-```
+![Bytes 0 to 3: type, flags, tag, channel; 4 to 7: target address; 8 to 11: payload length and sequence number; 12 to 19: timestamp; 20 to 59: payload; 60 to 63: footer](assets/tlp-layout.svg)
 
 ### 1.1 Transport integrity profiles
 
@@ -321,11 +301,4 @@ The error flags are cleared by the status read that reports them.
 * **Method**: `Test`
 * **Verified by**: `cocotb-regression` (`test_asp_spi_pins_cocotb`: spikes of 5 to 38 ns after every bit pair, `CS_FILTER = 6` at 108 MHz).
 
-```mermaid
-flowchart LR
-  SPI[External SPI frame<br/>60-byte payload + CRC32] --> Verify{CRC valid?}
-  Verify -->|No| Reject[Drop frame]
-  Verify -->|Yes| Normalize[Preserve bytes 0-59<br/>zero internal footer]
-  Normalize --> TLP[Trusted internal 64-byte TLP]
-  TLP --> Egress[Compute CRC32 for SPI wire frame]
-```
+![A packet with a wrong CRC is dropped and reported; a right one goes on with a zero footer; the CRC is computed again for packets to the host](assets/crc-boundary.svg)

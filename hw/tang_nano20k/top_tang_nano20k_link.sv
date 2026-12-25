@@ -20,6 +20,7 @@ module top_tang_nano20k_link (
     input  wire [5:0] i_pwm_pins,
     output wire [5:0] o_led_n       // SYS_LED_CTRL 0x4000000C bits 0..5; 0 = on
 );
+    // @impl [SPEC-TN20K-05] hw/tang_nano20k/SPECIFICATION.md
     localparam int CLK_HZ = 81_000_000;
 
     // 27 MHz x 3. A read bit leaves up to 3 of these clocks (37 ns) after the rising edge of SCLK; the host

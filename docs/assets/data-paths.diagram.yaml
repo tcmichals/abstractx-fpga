@@ -1,0 +1,26 @@
+title: "Three ways data moves between host and block"
+desc: First, the host writes a register, as for the motors. Second, the host asks and the block answers, as for the RC inputs, which only keep their last value. Third, a block makes a packet by itself when it has something, as the IMU block does after each measurement and the UART block when enough bytes have arrived or the line is quiet.
+grid: {col: 215, row: 86, gap_x: 74, gap_y: 44}
+nodes:
+  - {id: t1, label: "1. Host writes", text: ["motors, LED strip"], at: [0, 0], kind: accent}
+  - {id: a1, label: "Write packet", text: ["address, value"], at: [1, 0], kind: mem}
+  - {id: b1, label: "Register", text: ["the block uses it", "from now on"], at: [2, 0], kind: hw}
+  - {id: p1, label: "Pins", text: ["motor signal,", "strip data"], at: [3, 0], kind: muted}
+  - {id: t2, label: "2. Host asks", text: ["RC inputs today"], at: [0, 1], kind: accent}
+  - {id: a2, label: "Read, then answer", text: ["two packets"], at: [1, 1], kind: mem}
+  - {id: b2, label: "Register", text: ["last pulse width in us,", "or an error code"], at: [2, 1], kind: hw}
+  - {id: p2, label: "Pins", text: ["receiver"], at: [3, 1], kind: muted}
+  - {id: t3, label: "3. Block sends", text: ["IMU, UART"], at: [0, 2], kind: accent}
+  - {id: a3, label: "Packet by itself", text: ["type `0x10`, time stamp,", "`INT_REQ` wakes the host"], at: [1, 2], kind: mem}
+  - {id: b3, label: "Block fills it", text: ["IMU: each measurement", "UART: batch or quiet line"], at: [2, 2], kind: hw}
+  - {id: p3, label: "Pins", text: ["sensor SPI,", "serial line"], at: [3, 2], kind: muted}
+edges:
+  - {from: t1, to: a1}
+  - {from: a1, to: b1}
+  - {from: b1, to: p1}
+  - {from: t2, to: a2, both: true}
+  - {from: a2, to: b2, both: true}
+  - {from: p2, to: b2}
+  - {from: a3, to: t3}
+  - {from: b3, to: a3}
+  - {from: p3, to: b3}

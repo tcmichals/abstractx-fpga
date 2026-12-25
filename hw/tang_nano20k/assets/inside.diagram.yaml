@@ -1,0 +1,46 @@
+title: "Everything inside the Tang Nano 20K design"
+desc: The 27 MHz clock pin feeds a PLL that makes 81 MHz and a power-on reset for all parts. The SPI pins lead to the SPI frontend. Its packets go through the queue in, the router and the Wishbone master to the address decoder in asp_top. The decoder selects one of five blocks. System registers drive the six board LEDs, the DShot block the four motor pins, the PWM decoder reads six RC pins, the UART is built in without pins, and the NeoPixel block drives the strip. Answers and UART packets go through the arbiter and the queue out back to the SPI frontend. INT_REQ is high while the queue out holds a packet.
+grid: {col: 192, row: 92, gap_x: 62, gap_y: 48}
+nodes:
+  - {id: pclk, label: "Clock", text: ["27 MHz, pin 4"], at: [0, 0], kind: muted}
+  - {id: pll, label: "PLL", text: ["`rPLL`", "81 MHz for all parts"], at: [1, 0], kind: hw}
+  - {id: por, label: "Power-on reset", text: ["0.8 ms after the", "clock is stable"], at: [2, 0], kind: hw}
+  - {id: ts, label: "Clock counter", text: ["64 bits, in `asp_top`", "to system and UART"], at: [3, 0], kind: hw}
+  - {id: pspi, label: "SPI pins", text: ["CS 27, SCLK 28", "IO0 25, IO1 26"], at: [0, 1.15], kind: muted}
+  - {id: spi, label: "SPI frontend", text: ["`asp_spi_frontend`", "CS filter, commands,", "CRC32"], at: [1, 1.15], kind: accent}
+  - {id: qi, label: "Queue in", text: ["`asp_tlp_fifo`", "16 packets"], at: [2, 1.15], kind: mem}
+  - {id: rt, label: "Router", text: ["`asp_router`", "by channel"], at: [3, 1.15], kind: hw}
+  - {id: wb, label: "Wishbone master", text: ["`asp_wishbone_master`", "ends after 256 clocks"], at: [4, 1.15], kind: hw}
+  - {id: pint, label: "INT_REQ", text: ["pin 29"], at: [0, 2.15], kind: warn}
+  - {id: qo, label: "Queue out", text: ["`asp_tlp_fifo`", "16 packets"], at: [2, 2.15], kind: mem}
+  - {id: arb, label: "Arbiter", text: ["in `asp_router`", "1 answers, 2 UART"], at: [3, 2.15], kind: hw}
+  - {id: dec, label: "Address decoder", text: ["in `asp_top`", "selects one block"], at: [4, 2.15], kind: hw}
+  - {id: sys, label: "System", text: ["`asp_sys_regs`", "`0x000`"], at: [0, 3.6], kind: soft}
+  - {id: dsh, label: "Motors", text: ["`asp_dshot_core`", "4 x `asp_dshot_answer`", "`0x200`"], at: [1, 3.6], kind: soft}
+  - {id: pwm, label: "RC inputs", text: ["`asp_pwm_decoder`", "`0x300`"], at: [2, 3.6], kind: soft}
+  - {id: uart, label: "UART", text: ["`asp_uart_core`", "`0x500`"], at: [3, 3.6], kind: soft}
+  - {id: neo, label: "NeoPixel", text: ["`asp_neopixel_core`", "`0x600`"], at: [4, 3.6], kind: soft}
+  - {id: pled, label: "6 board LEDs", text: ["for debugging"], at: [0, 5], kind: muted}
+  - {id: pmot, label: "4 motor pins", text: ["42, 41, 56, 54", "both directions"], at: [1, 5], kind: muted}
+  - {id: prc, label: "6 RC pins", text: ["48, 55, 74,", "77, 30, 31"], at: [2, 5], kind: muted}
+  - {id: pua, label: "No pins yet", text: ["built in, not", "connected"], at: [3, 5], kind: muted}
+  - {id: pneo, label: "Strip", text: ["pin 80, and the", "board's own: 79"], at: [4, 5], kind: muted}
+groups:
+  - {id: blocks, label: "Blocks on the Wishbone bus", contains: [sys, dsh, pwm, uart, neo], kind: soft}
+edges:
+  - {from: pclk, to: pll}
+  - {from: pll, to: por}
+  - {from: pspi, to: spi, both: true}
+  - {from: spi, to: qi}
+  - {from: qi, to: rt}
+  - {from: rt, to: wb}
+  - {from: wb, to: dec, both: true}
+  - {from: dec, to: blocks, both: true}
+  - {from: arb, to: qo}
+  - {from: qo, to: spi, route: hv}
+  - {from: sys, to: pled}
+  - {from: dsh, to: pmot, both: true}
+  - {from: prc, to: pwm}
+  - {from: uart, to: pua, dashed: true, arrow: false}
+  - {from: neo, to: pneo}
+notes: ["Answers go from the Wishbone master to the arbiter, and the UART's own packets too. INT_REQ is high while the queue out holds a packet.", "The IMU block is left out here (IMU_ENABLE = 0). Grey: pins of the board."]

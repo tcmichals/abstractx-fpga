@@ -1,0 +1,14 @@
+title: "Where the CRC is checked"
+desc: A packet from the SPI wires has a CRC32. A wrong one is dropped and reported in the status. A right one goes on inside the FPGA with its footer set to zero. For a packet to the host the CRC32 is computed again while it is sent.
+grid: {col: 200, row: 80, gap_x: 90, gap_y: 50}
+nodes:
+  - {id: in, label: "From the wires", text: ["60 bytes and CRC32"], at: [0, 0], kind: accent}
+  - {id: chk, label: "CRC check", at: [1, 0], kind: hw}
+  - {id: tlp, label: "Inside the FPGA", text: ["bytes 0 to 59 unchanged", "footer zero"], at: [2, 0], kind: mem}
+  - {id: out, label: "To the wires", text: ["CRC32 computed", "while sending"], at: [3, 0], kind: accent}
+  - {id: rej, label: "Dropped", text: ["reported in the status"], at: [1, 1], kind: warn}
+edges:
+  - {from: in, to: chk}
+  - {from: chk, to: tlp, label: right}
+  - {from: chk, to: rej, label: wrong, kind: warn}
+  - {from: tlp, to: out}

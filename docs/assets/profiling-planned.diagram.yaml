@@ -1,0 +1,20 @@
+title: "Planned: seeing when things happen"
+desc: Event inputs at the packet queues, the bus, the RC inputs and the motors go to the trace block. It adds the clock counter's value and stores the event in its own memory. When no other packet waits, it sends the events as packets on channel 4. The host turns them into a time line in the studio, next to the events of the processor.
+grid: {col: 200, row: 80, gap_x: 74, gap_y: 30}
+nodes:
+  - {id: e1, label: "Packets in and out", at: [0, 0], kind: soft}
+  - {id: e2, label: "Bus accesses", at: [0, 1], kind: soft}
+  - {id: e3, label: "RC pulse measured", at: [0, 2], kind: soft}
+  - {id: e4, label: "Motor frame sent", at: [0, 3], kind: soft}
+  - {id: tr, label: "Trace block", text: ["`asp_ila_trace`", "own memory"], at: [1.1, 1.5], kind: hw}
+  - {id: ts, label: "Clock counter", text: ["64 bits"], at: [1.1, 0], kind: hw}
+  - {id: q, label: "Arbiter", text: ["trace goes last:", "it never delays others"], at: [2.1, 1.5], kind: mem}
+  - {id: h, label: "Studio", text: ["one time line with", "the processor's events"], at: [3.1, 1.5], kind: accent}
+edges:
+  - {from: e1, to: tr, route: hvh}
+  - {from: e2, to: tr, route: hvh}
+  - {from: e3, to: tr, route: hvh}
+  - {from: e4, to: tr, route: hvh}
+  - {from: ts, to: tr}
+  - {from: tr, to: q}
+  - {from: q, to: h, label: channel 4}

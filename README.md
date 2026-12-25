@@ -1,61 +1,72 @@
 # abstractx-fpga
 
-The FPGA half of [AbstractX](https://github.com/tcmichals/AbstractX): a tested framework that carries 64-byte packets (TLPs, modelled on PCIe)
-over SPI or AXI, and a library of small hardware blocks that attach to it. A Python host drives the real RTL under Verilator.
+**Extra hardware for a small computer, in an FPGA.** A processor is good at decisions and poor at doing six things at the same microsecond. This project puts the
+exact-timing work into a cheap FPGA: motor signals, RC receiver pulses, LED strips, serial ports. The processor only reads and writes registers.
 
-The framework stays fixed. New function arrives as a small block on a standard socket, so swapping or adding IP stays cheap.
-There is no PIO here: on these FPGAs small custom Verilog is the better fit ([`[SPEC-FAB-02]`](docs/SPECIFICATION.md)).
+The first use is a 250-class quadcopter: [INAV](https://github.com/iNavFlight/inav) runs on a Radxa Cubie A7Z, and a Tang Nano 20K drives its motors, reads its RC receiver and lights
+its LED strip. Nothing here is special to a quadcopter. It is the FPGA half of [AbstractX](https://github.com/tcmichals/AbstractX), and builds and tests without it.
 
-> **Status: early.** The link, the board LEDs and the NeoPixels run on a Tang Nano 20K connected to a Radxa Cubie A7Z (2026-12-24, on the bench).
-> Everything else, motors and RC inputs included, has run in simulation only.
+> **Status: early, not ready to fly.** See [what works today](#what-works-today).
 
-**Where to read:** [all documents](#documents) | [how the host link works, with pictures](docs/tier2_contracts/TLP_BUS_SPECIFICATION.md#3-the-dual-spi-link)
-| [registers and blocks](docs/SPECIFICATION.md) | [wiring and pins of the Nano 20K](hw/tang_nano20k/SPECIFICATION.md)
+## What it does
 
-## How it fits together
+![A host sends packets over SPI or AXI; router, Wishbone master and bus bring them to the blocks for system registers, IMU, motors, RC inputs, UART and NeoPixels](docs/assets/architecture.svg)
 
-```
- host (MCU or Linux)             Zynq PS
-        | SPI                       | AXI / AXI-Stream
-        v                           v
- asp_spi_frontend           asp_axi_lite_bridge, asp_axi_dma     <- only the transport differs
-        |                           |
-        +------------+--------------+
-                     | 64-byte TLPs on AXI-Stream
-                     v
-                 asp_router  <---- IMU stream, serial stream
-                     |
-                     v
-              asp_wishbone_master
-                     | Wishbone
-   +--------+--------+-------+--------+---------+
-   |        |        |       |        |         |
-  sys    IMU DMA   DShot    PWM     UART    NeoPixel
-                                decode
-```
+The same in detail, with every module and pin of the Tang Nano 20K design:
 
-The way of a packet over dual SPI, with the queues and the interrupt. Commands, timing and draining are in
-[chapter 3 of the bus specification](docs/tier2_contracts/TLP_BUS_SPECIFICATION.md#3-the-dual-spi-link):
+![All parts of the Nano 20K design with their modules and pins](hw/tang_nano20k/assets/inside.svg)
 
-![Programs, send queue and link task on the A7Z; SPI frontend, two queues of 16, router, blocks and arbiter in the FPGA; INT_REQ wakes the link task](docs/tier2_contracts/assets/dual-spi-overview.svg)
+What happens when a program sets the speed of motor 1:
 
-Registers are on Wishbone, data is on AXI-Stream, and AXI appears only at the Zynq edge.
+1. The program writes a number to register `0x40000210`. The host software puts address and number into a **packet** of 64 bytes.
+2. The packet goes over the SPI wires, with a checksum. The **SPI frontend** collects the bits and throws the packet away if the checksum is wrong.
+3. The **router** looks at the packet's channel and passes it on. The **Wishbone master** turns it into a write on the register bus.
+4. The address selects the **motor block**, which keeps the number.
+5. From then on the motor block sends that speed to the motor controller 1,000 times a second by itself. If no new number comes for 20 ms, it stops the motor.
 
-## Blocks
+How the address finds the register, and which blocks can send packets by themselves: [`[SPEC-FAB-04]` and `[SPEC-FAB-17]`](docs/SPECIFICATION.md).
 
-Addresses are offsets from `0x40000000`.
+A read works the same way, and the answer comes back as a packet. The `INT_REQ` wire tells the host that one is waiting.
 
-| Offset | Block | RTL | Own cocotb test | Through the Python host |
+On a Zynq chip the processor sits next to the FPGA and uses AXI instead of SPI. Everything behind the first step is the same.
+
+## What works today
+
+| Block | Offset | What it is for | Simulation | On a real board |
 | :--- | :--- | :--- | :--- | :--- |
-| `0x000` | System registers | `rtl/asp_sys_regs.sv` | yes | yes, SPI and AXI |
-| `0x100` | IMU auto-DMA | `rtl/imu/asp_imu_auto_dma.sv` | yes | not yet |
-| `0x200` | DShot motors | `rtl/motor/asp_dshot_core.sv` | yes | yes, frame decoded at the pin, stops 20 ms after the last command, SPI and AXI |
-| `0x300` | PWM decoder | `rtl/pwm/asp_pwm_decoder.sv` | yes | not yet |
-| `0x400` | DShot / serial pin mux | planned | | |
-| `0x500` | UART | `rtl/serial/asp_uart_core.sv` | **no** | not yet |
-| `0x600` | NeoPixel, RGB and RGBW | `rtl/led/asp_neopixel_core.sv` | yes, bits decoded at the pin | register writes from the studio |
+| Dual SPI link | | Packets to and from the host | tested | Nano 20K |
+| System registers | `0x000` | Identity, test register, board LEDs | tested | Nano 20K |
+| IMU | `0x100` | Reads a motion sensor by itself | tested | no; left out on the Nano 20K |
+| Motors | `0x200` | DShot600, one-way and with speed answers | tested | not yet with a motor controller |
+| RC inputs | `0x300` | Pulse widths from a receiver | tested | reads "no signal"; not yet with a receiver |
+| UART | `0x500` | Serial port | **no test of its own** | no |
+| NeoPixel | `0x600` | LED strips, RGB and RGBW | tested | Nano 20K |
 
-See [TODO.md](TODO.md) for what is next.
+Offsets are from `0x40000000`. Offset `0x400` is kept for a planned switch between motor and serial pins.
+
+## Where it is going
+
+The parts between the link and the blocks are being replaced. Packets now cross the chip 512 bits at a time, which limits the clock, and the bus logic is spread over the top module.
+The plan, step by step in [TODO.md](TODO.md):
+
+![Planned: SPI link or AXI DMA, register stages, packet queues, router, one bus controller, then Wishbone or AXI-Lite to the blocks; answers and streams return through an arbiter](docs/assets/architecture-planned.svg)
+
+* Packets travel as a 32-bit **AXI-Stream**, registers stay on a simple bus, and one **bus controller** connects the two.
+* The controller is the only part that knows the bus, so Wishbone can be exchanged for AXI-Lite.
+* Register stages, queues, arbiter and bridge become a **library** of small parts that can be used elsewhere.
+
+## How specification, code and tests belong together
+
+Each behaviour is first written down as a rule with a number, then tested, then built. The number is in all three places, so a search for it finds them:
+
+| Step | Example |
+| :--- | :--- |
+| Rule | [`[SPEC-FAB-11]`](docs/SPECIFICATION.md): motors stop when commands stop |
+| Code | `// @impl [SPEC-FAB-11]` in `rtl/motor/asp_dshot_core.sv` |
+| Test | `@verifies [SPEC-FAB-11]` in `sim/cocotb/test_asp_dshot_timeout_cocotb.py` |
+
+**Where to start reading:** [how the host link works, with pictures](docs/tier2_contracts/TLP_BUS_SPECIFICATION.md#3-the-dual-spi-link)
+| [registers and blocks](docs/SPECIFICATION.md) | [how we find faults](docs/DEBUGGING.md) | [wiring of the Nano 20K](hw/tang_nano20k/SPECIFICATION.md) | [all documents](#documents)
 
 ## Getting started
 
@@ -126,6 +137,7 @@ Board tops exist for Tang Nano 9K and 20K, Tang Primer 20K and 25K, CYC1000 and 
 | [hw/primer25k/SPECIFICATION.md](hw/primer25k/SPECIFICATION.md), [CARRIER.md](hw/primer25k/CARRIER.md) | Tang Primer 25K and its carrier board |
 | [hw/zynq7000/qmtech_zynq7020/SPECIFICATION.md](hw/zynq7000/qmtech_zynq7020/SPECIFICATION.md), [RTL](hw/zynq7000/qmtech_zynq7020/rtl/README.md) | QMTECH Zynq-7020 |
 | **Working on it** | |
+| [docs/DEBUGGING.md](docs/DEBUGGING.md) | How to look inside a running board, and four real faults with their clues |
 | [docs/ADDING_A_BLOCK.md](docs/ADDING_A_BLOCK.md) | Add a hardware block, step by step |
 | [rtl/README.md](rtl/README.md), [sim/cocotb/README.md](sim/cocotb/README.md) | The RTL files and their tests |
 | [AGENTS.md](AGENTS.md) | Development rules: spec first, tests as evidence, no unverified claims |

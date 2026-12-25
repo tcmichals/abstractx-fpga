@@ -18,8 +18,14 @@ Owner's choice: packets travel inside the FPGA as a true 32-bit AXI-Stream (`tda
   requests and answers on Wishbone, so no wire crosses the chip and back in one clock.
 - [ ] Reclocking between clocks: a queue with two clocks (`asp_axis_async_fifo`), so the link and the blocks can each have their own clock. Only if measuring shows that it is needed.
 - [ ] UART and IMU streams on the same AXI-Stream, joined by an arbiter that never mixes two packets.
+- [ ] Register bus as a choice (owner): only the bridge knows which bus is behind it, so AXI-Stream to Wishbone can be exchanged for AXI-Stream to AXI-Lite without touching the link or the queues.
+- [ ] Library of reusable parts (owner), `rtl/lib/`: register stage, queue, queue with two clocks, arbiter, router, CRC, bridge, bus. Each knows nothing about AbstractX packets
+  unless its name says so, has its own test, its own page with a diagram, and an entry in the block table.
+- [ ] Diagrams (owner): one of the whole design, one of the path of a packet, one of the clocks and register stages, and one small one for each library part with its handshake timing. As SVG from a source file in git.
 - [ ] Zynq: the same stream goes straight to its AXI DMA, so both kinds of board share everything behind the link (`[SPEC-FAB-01]`).
 - [ ] NeoPixel colours in memory instead of 1,024 flip-flops, and readable by the host.
+- [ ] `[SPEC-FAB-17]`: RC inputs send a packet for each receiver frame, instead of being asked.
+- [ ] `[SPEC-FAB-18]`: profiling. Trace block with a test, in the design, on channel `0x04`; events on one time line in the studio.
 - [ ] RC pulse decoder: it holds the slowest path since the IMU block is gone.
 - [ ] Measure the real speed limit on the board with `tools/bus_test.py` at several clocks. Goal of the owner: about 150 MHz.
 - [ ] Find out why nextpnr reports 25 to 30 % too much (`[SPEC-TN20K-05]`).
@@ -27,14 +33,17 @@ Owner's choice: packets travel inside the FPGA as a true 32-bit AXI-Stream (`tda
 ## Next: Nano 20K on the quad
 - [ ] Bidirectional DShot with a real ESC (Bluejay), without propellers. In simulation only so far. Measure the motor pins at power-on first.
 - [ ] RC inputs with a real receiver.
-- [ ] Trace messages over the Nano's USB serial port.
+- [ ] `[SPEC-TN20K-06]`: SPI link state as text over the Nano's USB serial port.
 - [ ] Load the design into the Nano's flash (temporary memory only today; needs the owner's OK).
 
 ## Next: repository
 - [ ] CI: there is none here. Host tests, cocotb and lint on each push.
 - [ ] Skills in the layout of AbstractX (12 skills with named checks), with a link in the README.
 
+- [ ] Zynq specification: four automatically drawn charts to SVG.
+
 ## Done on 2026-12-25
+- [x] README and specification say what this is; diagrams as SVG; `docs/DEBUGGING.md`.
 - [x] NeoPixel: 32 bits per pixel; the owner confirmed the strip works.
 - [x] Studio: colour buttons, single pixels and "all".
 - [x] Clock 81 MHz, and `tools/bus_test.py` finds a clock that is too fast on the board.

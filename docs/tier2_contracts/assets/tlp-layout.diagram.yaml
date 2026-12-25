@@ -1,0 +1,21 @@
+title: "The 64-byte packet"
+desc: Bytes 0 to 3 are type, flags, tag and channel. Bytes 4 to 7 are the target address. Bytes 8 and 9 are the length in 32-bit words, bytes 10 and 11 the sequence number. Bytes 12 to 19 are the 64-bit timestamp. Bytes 20 to 59 are 40 bytes of payload. Bytes 60 to 63 are the footer, a CRC32 on external links and zero inside the chip.
+grid: {col: 190, row: 62, gap_x: 6, gap_y: 6}
+nodes:
+  - {id: b0, label: "0 to 3", at: [0, 0], span: [0.6, 1], kind: muted}
+  - {id: ty, label: "Type", text: ["byte 0"], at: [0.62, 0]}
+  - {id: fl, label: "Flags", text: ["byte 1"], at: [1.62, 0]}
+  - {id: tg, label: "Tag", text: ["byte 2"], at: [2.62, 0]}
+  - {id: ch, label: "Channel", text: ["byte 3"], at: [3.62, 0]}
+  - {id: b4, label: "4 to 7", at: [0, 1], span: [0.6, 1], kind: muted}
+  - {id: ad, label: "Target address", at: [0.62, 1], span: [4, 1]}
+  - {id: b8, label: "8 to 11", at: [0, 2], span: [0.6, 1], kind: muted}
+  - {id: ln, label: "Payload length", text: ["in 32-bit words"], at: [0.62, 2], span: [2, 1]}
+  - {id: sq, label: "Sequence number", at: [2.62, 2], span: [2, 1]}
+  - {id: b12, label: "12 to 19", at: [0, 3], span: [0.6, 1], kind: muted}
+  - {id: ts, label: "Hardware timestamp", text: ["64 bits, low word first"], at: [0.62, 3], span: [4, 1]}
+  - {id: b20, label: "20 to 59", at: [0, 4], span: [0.6, 2], kind: muted}
+  - {id: pl, label: "Payload", text: ["40 bytes"], at: [0.62, 4], span: [4, 2], kind: mem}
+  - {id: b60, label: "60 to 63", at: [0, 6], span: [0.6, 1], kind: muted}
+  - {id: ft, label: "Footer", text: ["CRC32 on SPI and serial links, zero inside the chip"], at: [0.62, 6], span: [4, 1], kind: hw}
+notes: ["All fields are little-endian. Header: bytes 0 to 19."]

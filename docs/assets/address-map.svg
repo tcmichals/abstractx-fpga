@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 788.8" width="1240" height="788.8" role="img" aria-labelledby="t d">
+<title id="t">How an address finds its register</title>
+<desc id="d">The packet carries a 32-bit address, for example 0x40000210. The upper 24 bits, 0x400002, select the motor block. The lower 8 bits, 0x10, select the register inside the block, the speed of motor 1. If no block has the address, the access ends after 256 clocks and the answer has an error flag and the value 0xFFFFFFFF.</desc>
+<defs>
+<marker id="a42d8f5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#42d8f5"/></marker>
+<marker id="a42d8f5s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10 0 L0 5 L10 10 Z" fill="#42d8f5"/></marker>
+<marker id="a4ade80" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#4ade80"/></marker>
+<marker id="a4ade80s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10 0 L0 5 L10 10 Z" fill="#4ade80"/></marker>
+<marker id="a64748b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#64748b"/></marker>
+<marker id="a64748bs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10 0 L0 5 L10 10 Z" fill="#64748b"/></marker>
+<marker id="a7dd3fc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#7dd3fc"/></marker>
+<marker id="a7dd3fcs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10 0 L0 5 L10 10 Z" fill="#7dd3fc"/></marker>
+<marker id="a9fb3d9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#9fb3d9"/></marker>
+<marker id="a9fb3d9s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10 0 L0 5 L10 10 Z" fill="#9fb3d9"/></marker>
+<marker id="ab79cff" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#b79cff"/></marker>
+<marker id="ab79cffs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10 0 L0 5 L10 10 Z" fill="#b79cff"/></marker>
+<marker id="af5b942" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#f5b942"/></marker>
+<marker id="af5b942s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10 0 L0 5 L10 10 Z" fill="#f5b942"/></marker>
+<marker id="af87171" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#f87171"/></marker>
+<marker id="af87171s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10 0 L0 5 L10 10 Z" fill="#f87171"/></marker>
+</defs>
+<rect width="100%" height="100%" rx="18" fill="#0f1a30"/>
+<text x="30" y="52" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="800" fill="#f2f6ff" text-anchor="start">How an address finds its register</text>
+<rect x="628" y="94" width="246" height="634.2" rx="16" fill="#7dd3fc" fill-opacity="0.05" stroke="#7dd3fc" stroke-opacity="0.7" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="642" y="114" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#7dd3fc" text-anchor="start" letter-spacing="1.2">BLOCKS, 256 BYTES EACH</text>
+<rect x="964" y="199.4" width="246" height="423.4" rx="16" fill="#7dd3fc" fill-opacity="0.05" stroke="#7dd3fc" stroke-opacity="0.7" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="978" y="219.4" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#7dd3fc" text-anchor="start" letter-spacing="1.2">IN THE MOTOR BLOCK</text>
+<path d="M240 401.6 L275 401.6 L275 333.4 L310 333.4" fill="none" stroke="#9fb3d9" stroke-width="2" marker-end="url(#a9fb3d9)"/>
+<path d="M240 401.6 L275 401.6 L275 469.8 L310 469.8" fill="none" stroke="#9fb3d9" stroke-width="2" marker-end="url(#a9fb3d9)"/>
+<rect x="30" y="359.6" width="210" height="84" rx="12" fill="#1d1a3f" stroke="#b79cff" stroke-width="2"/>
+<text x="135" y="397.6" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">Packet address</text>
+<text x="135" y="418.6" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">0x40000210</text>
+<rect x="310" y="291.4" width="210" height="84" rx="12" fill="#2a2416" stroke="#f5b942" stroke-width="2"/>
+<text x="415" y="320.9" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">Upper 24 bits</text>
+<text x="415" y="341.9" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">0x400002</text>
+<text x="415" y="358.9" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">which block</text>
+<rect x="310" y="427.8" width="210" height="84" rx="12" fill="#2a2416" stroke="#f5b942" stroke-width="2"/>
+<text x="415" y="457.3" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">Lower 8 bits</text>
+<text x="415" y="478.3" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">0x10</text>
+<text x="415" y="495.3" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">which register</text>
+<rect x="646" y="124" width="210" height="59.2" rx="12" fill="#151f33" stroke="#64748b" stroke-width="2"/>
+<text x="751" y="149.6" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">System</text>
+<text x="751" y="170.6" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">0x400000xx</text>
+<rect x="646" y="229.4" width="210" height="59.2" rx="12" fill="#151f33" stroke="#64748b" stroke-width="2"/>
+<text x="751" y="255" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">IMU</text>
+<text x="751" y="276" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">0x400001xx</text>
+<rect x="646" y="334.8" width="210" height="59.2" rx="12" fill="#1d1a3f" stroke="#b79cff" stroke-width="2"/>
+<text x="751" y="360.4" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">Motors</text>
+<text x="751" y="381.4" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">0x400002xx</text>
+<rect x="646" y="440.2" width="210" height="59.2" rx="12" fill="#151f33" stroke="#64748b" stroke-width="2"/>
+<text x="751" y="465.8" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">RC inputs</text>
+<text x="751" y="486.8" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">0x400003xx</text>
+<rect x="646" y="545.6" width="210" height="59.2" rx="12" fill="#151f33" stroke="#64748b" stroke-width="2"/>
+<text x="751" y="571.2" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">UART</text>
+<text x="751" y="592.2" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">0x400005xx</text>
+<rect x="646" y="651" width="210" height="59.2" rx="12" fill="#151f33" stroke="#64748b" stroke-width="2"/>
+<text x="751" y="676.6" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">NeoPixel</text>
+<text x="751" y="697.6" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">0x400006xx</text>
+<rect x="982" y="229.4" width="210" height="59.2" rx="12" fill="#151f33" stroke="#64748b" stroke-width="2"/>
+<text x="1087" y="255" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">Mode</text>
+<text x="1087" y="276" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">0x00</text>
+<rect x="982" y="334.8" width="210" height="59.2" rx="12" fill="#151f33" stroke="#64748b" stroke-width="2"/>
+<text x="1087" y="360.4" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">Motor on or off</text>
+<text x="1087" y="381.4" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">0x04</text>
+<rect x="982" y="440.2" width="210" height="59.2" rx="12" fill="#1d1a3f" stroke="#b79cff" stroke-width="2"/>
+<text x="1087" y="465.8" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">Speed of motor 1</text>
+<text x="1087" y="486.8" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">0x10</text>
+<rect x="982" y="545.6" width="210" height="59.2" rx="12" fill="#151f33" stroke="#64748b" stroke-width="2"/>
+<text x="1087" y="571.2" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">Speed of motor 2</text>
+<text x="1087" y="592.2" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">0x14</text>
+<rect x="310" y="644.8" width="210" height="84" rx="12" fill="#2d1720" stroke="#f87171" stroke-width="2"/>
+<text x="415" y="674.3" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">No block has it</text>
+<text x="415" y="695.3" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">ends after 256 clocks</text>
+<text x="415" y="712.3" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">error flag, <tspan font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace">0xFFFFFFFF</tspan></text>
+<text x="30" y="764.8" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="start">A packet can write up to 9 registers in a row: the address goes up by 4 for each.</text>
+</svg>

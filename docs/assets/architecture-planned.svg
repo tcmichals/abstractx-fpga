@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1444 578.6" width="1444" height="578.6" role="img" aria-labelledby="t d">
+<title id="t">Planned: AXI-Stream packets, one bus controller, exchangeable register bus</title>
+<desc id="d">The SPI link or the Zynq AXI DMA turns the outside into a 32-bit AXI-Stream. Register stages and queues carry it to the router and the bus controller, the only bus master. Behind the controller is Wishbone or AXI-Lite. Answers and block streams go through an arbiter that keeps packets whole, a queue and a register stage back to the link.</desc>
+<defs>
+<marker id="a42d8f5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#42d8f5"/></marker>
+<marker id="a42d8f5s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10 0 L0 5 L10 10 Z" fill="#42d8f5"/></marker>
+<marker id="a4ade80" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#4ade80"/></marker>
+<marker id="a4ade80s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10 0 L0 5 L10 10 Z" fill="#4ade80"/></marker>
+<marker id="a64748b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#64748b"/></marker>
+<marker id="a64748bs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10 0 L0 5 L10 10 Z" fill="#64748b"/></marker>
+<marker id="a7dd3fc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#7dd3fc"/></marker>
+<marker id="a7dd3fcs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10 0 L0 5 L10 10 Z" fill="#7dd3fc"/></marker>
+<marker id="a9fb3d9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#9fb3d9"/></marker>
+<marker id="a9fb3d9s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10 0 L0 5 L10 10 Z" fill="#9fb3d9"/></marker>
+<marker id="ab79cff" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#b79cff"/></marker>
+<marker id="ab79cffs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10 0 L0 5 L10 10 Z" fill="#b79cff"/></marker>
+<marker id="af5b942" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#f5b942"/></marker>
+<marker id="af5b942s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10 0 L0 5 L10 10 Z" fill="#f5b942"/></marker>
+<marker id="af87171" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#f87171"/></marker>
+<marker id="af87171s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10 0 L0 5 L10 10 Z" fill="#f87171"/></marker>
+</defs>
+<rect width="100%" height="100%" rx="18" fill="#0f1a30"/>
+<text x="30" y="52" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="800" fill="#f2f6ff" text-anchor="start">Planned: AXI-Stream packets, one bus controller, exchangeable register bus</text>
+<rect x="30" y="94" width="212" height="282" rx="16" fill="#b79cff" fill-opacity="0.05" stroke="#b79cff" stroke-opacity="0.7" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="44" y="114" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#b79cff" text-anchor="start" letter-spacing="1.2">TRANSPORT</text>
+<path d="M224 168 L286 168" fill="none" stroke="#9fb3d9" stroke-width="2" marker-end="url(#a9fb3d9)"/>
+<path d="M462 168 L524 168" fill="none" stroke="#9fb3d9" stroke-width="2" marker-end="url(#a9fb3d9)"/>
+<path d="M700 168 L762 168" fill="none" stroke="#9fb3d9" stroke-width="2" marker-end="url(#a9fb3d9)"/>
+<path d="M938 168 L1000 168" fill="none" stroke="#9fb3d9" stroke-width="2" marker-end="url(#a9fb3d9)"/>
+<path d="M1176 168 L1238 168" fill="none" stroke="#9fb3d9" stroke-width="2" marker-end="url(#a9fb3d9)" marker-start="url(#a9fb3d9s)"/>
+<path d="M1326 212 L1326 430.6" fill="none" stroke="#9fb3d9" stroke-width="2" marker-end="url(#a9fb3d9)" marker-start="url(#a9fb3d9s)"/>
+<path d="M1088 212 L1088 314 L938 314" fill="none" stroke="#9fb3d9" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#a9fb3d9)"/>
+<path d="M850 430.6 L850 358" fill="none" stroke="#9fb3d9" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#a9fb3d9)"/>
+<path d="M762 314 L700 314" fill="none" stroke="#9fb3d9" stroke-width="2" marker-end="url(#a9fb3d9)"/>
+<path d="M524 314 L462 314" fill="none" stroke="#9fb3d9" stroke-width="2" marker-end="url(#a9fb3d9)"/>
+<path d="M286 314 L242 314" fill="none" stroke="#9fb3d9" stroke-width="2" marker-end="url(#a9fb3d9)"/>
+<rect x="48" y="124" width="176" height="88" rx="12" fill="#1d1a3f" stroke="#b79cff" stroke-width="2"/>
+<text x="136" y="155.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">SPI link</text>
+<text x="136" y="176.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">wires to 32-bit words</text>
+<text x="136" y="193.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">CRC32</text>
+<rect x="48" y="270" width="176" height="88" rx="12" fill="#1d1a3f" stroke="#b79cff" stroke-width="2"/>
+<text x="136" y="310" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">Zynq AXI DMA</text>
+<text x="136" y="331" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">same stream</text>
+<rect x="286" y="124" width="176" height="88" rx="12" fill="#151f33" stroke="#64748b" stroke-width="2"/>
+<text x="374" y="164" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">Register stage</text>
+<text x="374" y="185" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">asp_axis_reg</text>
+<rect x="524" y="124" width="176" height="88" rx="12" fill="#122b22" stroke="#4ade80" stroke-width="2"/>
+<text x="612" y="155.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">Packet queue</text>
+<text x="612" y="176.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">block memory</text>
+<text x="612" y="193.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">good CRC only</text>
+<rect x="762" y="124" width="176" height="88" rx="12" fill="#2a2416" stroke="#f5b942" stroke-width="2"/>
+<text x="850" y="164" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">Router</text>
+<text x="850" y="185" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">by channel</text>
+<rect x="1000" y="124" width="176" height="88" rx="12" fill="#2a2416" stroke="#f5b942" stroke-width="2"/>
+<text x="1088" y="155.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">Bus controller</text>
+<text x="1088" y="176.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">the only master</text>
+<text x="1088" y="193.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">stream to bus</text>
+<rect x="286" y="270" width="176" height="88" rx="12" fill="#151f33" stroke="#64748b" stroke-width="2"/>
+<text x="374" y="310" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">Register stage</text>
+<text x="374" y="331" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">asp_axis_reg</text>
+<rect x="524" y="270" width="176" height="88" rx="12" fill="#122b22" stroke="#4ade80" stroke-width="2"/>
+<text x="612" y="310" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">Packet queue</text>
+<text x="612" y="331" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">block memory</text>
+<rect x="762" y="270" width="176" height="88" rx="12" fill="#2a2416" stroke="#f5b942" stroke-width="2"/>
+<text x="850" y="301.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">Arbiter</text>
+<text x="850" y="322.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">never mixes</text>
+<text x="850" y="339.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">two packets</text>
+<rect x="1238" y="124" width="176" height="88" rx="12" fill="#14233f" stroke="#42d8f5" stroke-width="2"/>
+<text x="1326" y="155.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">Register bus</text>
+<text x="1326" y="176.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">Wishbone or AXI-Lite</text>
+<text x="1326" y="193.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">decode, time limit</text>
+<rect x="286" y="430.6" width="1128" height="88" rx="12" fill="#16263b" stroke="#7dd3fc" stroke-width="2"/>
+<text x="850" y="470.6" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">Blocks, all with the same bus port</text>
+<text x="850" y="491.6" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">system, motors, RC inputs, UART, NeoPixel, IMU</text>
+<rect x="983.8" y="290" width="58.3" height="21" rx="5" fill="#0f1a30" fill-opacity="0.92"/>
+<text x="1013" y="305" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#aebcda" text-anchor="middle">answers</text>
+<text x="30" y="554.6" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="start">All arrows between the coloured parts of the upper two rows: 32-bit AXI-Stream (tdata, tvalid, tready, tlast), 16 words for each packet.</text>
+</svg>

@@ -126,3 +126,10 @@
 * `designs/tang_nano20k_link.json` still had 108 MHz, the old CS filter and no `DSHOT_BIDIR`, so the PC tests ran another design than the board. `tests/test_design.py` compares it with the top now.
 * Why the design is slow for its size: packets move as 512 parallel bits, so single control nets drive 430 to 513 cells across the chip; the pixel colours are 1,024 flip-flops.
 * The owner confirmed the RGBW strip works from the studio with this design (`a3e1aeef`).
+
+## 2026-12-25: The README did not say what the project is
+
+* **Category**: `process-gap`
+* **Found by**: the owner. The README began with the parts, the specification with rules. Neither said what the FPGA is for, how an address finds a register or which blocks send by themselves.
+* The owner also expected the RC inputs to send packets by themselves; they never did, and no rule or TODO said so. Now `[SPEC-FAB-17]`. Profiling and serial debug are `[SPEC-FAB-18]` and `[SPEC-TN20K-06]`, not built.
+* Drawings are SVG from `*.diagram.yaml` with this repository's own `tools/render_diagrams.py`; its `--check` finds stale drawings and text drawings. The four charts of the Zynq specification are still to do.

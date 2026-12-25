@@ -1,0 +1,21 @@
+title: "One host program for the simulation and the board"
+desc: The studio, tests and scripts use FpgaHost. It talks through a transport. The SPI pins and the AXI-Lite signals lead to a Verilator model of the real RTL. The board transport leads over ssh to a Cubie A7Z and its FPGA.
+grid: {col: 200, row: 80, gap_x: 80, gap_y: 36}
+nodes:
+  - {id: st, label: "Studio", at: [0, 0.4]}
+  - {id: ts, label: "Tests, scripts", at: [0, 1.6]}
+  - {id: h, label: "FpgaHost", text: ["registers by name,", "packets"], at: [1, 1], kind: accent}
+  - {id: sp, label: "SPI at the pins", text: ["`SpiTransport`"], at: [2, 0]}
+  - {id: ax, label: "AXI-Lite", text: ["`AxiTransport`"], at: [2, 1]}
+  - {id: bd, label: "Board", text: ["`BoardTransport`", "ssh, Linux, E902"], at: [2, 2]}
+  - {id: v, label: "Verilator model", text: ["of the real RTL"], at: [3, 0.5], kind: hw}
+  - {id: f, label: "Real FPGA", text: ["Tang Nano 20K"], at: [3, 2], kind: hw}
+edges:
+  - {from: st, to: h, route: hvh}
+  - {from: ts, to: h, route: hvh}
+  - {from: h, to: sp, route: hvh}
+  - {from: h, to: ax}
+  - {from: h, to: bd, route: hvh}
+  - {from: sp, to: v, route: hvh}
+  - {from: ax, to: v, route: hvh}
+  - {from: bd, to: f}

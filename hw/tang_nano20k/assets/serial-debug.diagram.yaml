@@ -1,0 +1,18 @@
+title: "Planned: watching the SPI link through the USB cable"
+desc: The Cubie A7Z talks to the FPGA over dual SPI. A small debug block listens to the SPI frontend and does not disturb it. It counts frames, good packets, CRC errors and frames that ended too early, and sends a short text line over the Nano's serial pins 69 and 70 to the USB chip on the board, and so to a terminal on the PC. It works even when the SPI link does not.
+grid: {col: 205, row: 90, gap_x: 74, gap_y: 50}
+nodes:
+  - {id: a7z, label: "Cubie A7Z", text: ["the side under test"], at: [0, 0]}
+  - {id: spi, label: "SPI frontend", text: ["the link under test"], at: [1.2, 0], kind: accent}
+  - {id: rest, label: "Rest of the FPGA", at: [2.2, 0], kind: muted}
+  - {id: dbg, label: "Debug block", text: ["counts and first error,", "listens only"], at: [1.2, 1], kind: warn}
+  - {id: tx, label: "Serial port", text: ["115,200 baud", "pins 69 and 70"], at: [2.2, 1], kind: hw}
+  - {id: usb, label: "USB chip", text: ["on the Nano"], at: [3.2, 1], kind: hw}
+  - {id: pc, label: "Terminal on the PC", text: ["one line a second"], at: [3.2, 0]}
+edges:
+  - {from: a7z, to: spi, both: true, label: dual SPI}
+  - {from: spi, to: rest, both: true}
+  - {from: spi, to: dbg, kind: warn}
+  - {from: dbg, to: tx}
+  - {from: tx, to: usb}
+  - {from: usb, to: pc}

@@ -2,29 +2,41 @@
 
 [All documents](../README.md#documents)
 
-**Status:** extracted from AbstractX on 2026-11-07. Board validation is tracked per board; see `Not verified` in `engineering_log.md`.
+This document says what the FPGA has to do. For what the project is and what works today, read the [README](../README.md) first.
 
 ## 1. What this repository is
 
-The FPGA half of AbstractX: a tested TLP, Wishbone and AXI-Stream framework, and a library of small hardware blocks that attach to it.
-It builds and tests on its own, with no AbstractX software.
+An FPGA design that gives a processor registers for exact-timing work: motors, RC inputs, LEDs, serial ports. It has two halves:
 
-```mermaid
-flowchart TB
-    subgraph T["Transport: one per board"]
-        SPI["asp_spi_frontend<br/>SPI / Dual-SPI, CRC32, doorbell"]
-        AXI["asp_axi_lite_bridge<br/>Zynq GP0, IRQ_F2P"]
-    end
-    R["asp_router<br/>64-byte TLPs, routed by channel"]
-    WB["asp_wishbone_master"]
-    B["Blocks<br/>Wishbone slave, optional stream, own pins"]
-    SPI --> R
-    AXI --> R
-    R -->|"channel 0x01"| WB
-    WB -->|"completions"| R
-    WB -->|"Wishbone"| B
-    B -->|"TLP stream"| R
-```
+* **The framework** carries packets of 64 bytes between the processor and a register bus. It is the same on every board; only the way in differs, SPI or AXI.
+* **The blocks** each do one job. A block has registers on the bus and its own pins, and knows nothing about packets or boards.
+
+It is the FPGA half of AbstractX, and builds and tests on its own, with no AbstractX software.
+
+![A host sends packets over SPI or AXI; router, Wishbone master and bus bring them to the blocks](assets/architecture.svg)
+
+| Word | Meaning here |
+| :--- | :--- |
+| Host | The processor that sends the packets: a microcontroller, or Linux |
+| TLP | A packet of 64 bytes (transaction layer packet, a name from PCIe) |
+| Block | A hardware function with registers, such as the motor outputs |
+| Wishbone | The open standard for the register bus between the framework and the blocks |
+| AXI-Stream | The open standard for data that flows one way, with "valid" and "ready" |
+| Board top | The file that connects one board's pins and clock to the design |
+
+| Question | Where it is answered |
+| :--- | :--- |
+| What is in a packet, and how does the link behave? | [TLP_BUS_SPECIFICATION.md](tier2_contracts/TLP_BUS_SPECIFICATION.md) |
+| Which address does a block have? | `[SPEC-FAB-04]` below |
+| What must each block do? | `[SPEC-FAB-11]`, `-12`, `-15`, `-16` below; registers in `cores/*.json` |
+| How does data get from a block to the host? | `[SPEC-FAB-17]` below |
+| How can I see what happens inside? | `[SPEC-FAB-18]` below, [DEBUGGING.md](DEBUGGING.md) |
+| What is in the FPGA, part by part? | [The Nano 20K design](../hw/tang_nano20k/SPECIFICATION.md) |
+| How do I add a block? | [ADDING_A_BLOCK.md](ADDING_A_BLOCK.md) |
+| Which pins and clock does a board use? | `hw/<board>/SPECIFICATION.md` |
+| What has been measured, and when? | [engineering_log.md](../engineering_log.md) |
+
+Each rule has a number like `[SPEC-FAB-11]`. **Requirement** is what must hold, **Why** the reason, **Verified by** the check that proves it, and **Status** what is not proven yet.
 
 ### `[SPEC-FAB-01]` Common Framework, Different Transport
 * **Requirement**: every board design uses the same router, Wishbone master and blocks. Only the transport differs: SPI on the small
@@ -55,6 +67,10 @@ flowchart TB
 ### `[SPEC-FAB-04]` Address Map
 * **Requirement**: all blocks share one map, each with a 256-byte page at `0x400000xx`. A design that leaves a block out reads 0 there, and
   a write has no effect. `IMU_ENABLE = 0` of `asp_top` leaves the IMU block out, for boards whose processor reads the IMU itself.
+* **Requirement**: bits 31:8 of the address select the block, bits 7:0 the register in it. A write packet with a length of up to 9 writes that many registers in a row, 4 bytes apart.
+* **Requirement**: an address that belongs to no block ends after at most 256 clocks. A read is then answered with flag bit 0 set and the value `0xFFFFFFFF` (`[SPEC-FAB-14]`).
+
+  ![The upper 24 bits of 0x40000210 select the motor block, the lower 8 bits the speed of motor 1](assets/address-map.svg)
 
   | Page | Block | Module | Status |
   | :--- | :--- | :--- | :--- |
@@ -70,6 +86,33 @@ flowchart TB
   records this. The header is software-facing, so it is corrected with its users, not silently here.
 * **Verified by**: `cocotb-regression`
 * **Implementation Target**: `rtl/asp_top.sv`
+
+### `[SPEC-FAB-17]` How Data Moves Between Host and Block
+* **Requirement**: there are three ways, and each block states which it uses:
+
+  ![Host writes a register; host asks and the block answers; the block sends a packet by itself](assets/data-paths.svg)
+
+  | Block | Way | What starts a packet to the host |
+  | :--- | :--- | :--- |
+  | System, motors, NeoPixel | host writes, host asks | a read |
+  | RC inputs | host asks | a read; the register holds the last pulse width in microseconds, or an error code |
+  | IMU | block sends (host can also ask) | the sensor's "data ready" pin: the block reads 14 bytes over its own SPI and fills one packet, channel `0x02`, with two time stamps |
+  | UART | block sends, if switched on (host can also ask) | enough received bytes, or a quiet line; channel `0x05` |
+
+  A packet a block sends by itself has type `0x10`. This is what "auto-DMA" means here: the block fills the packet and the host only collects it.
+* **Requirement (owner, 2026-12-25; not built yet)**: the RC block sends by itself, as the IMU block does: one packet with the pulse widths and error codes of all channels and a time stamp, once for each receiver frame and at once when a signal is
+  lost. Then the host does not have to ask, and knows how old a value is. Details are to be settled with the bus (`TODO.md`).
+* **Verified by**: `cocotb-regression` (IMU, RC registers, router). **Status**: the UART's packets have no test. The RC block does not send by itself; not built.
+* **Implementation Target**: `rtl/imu/asp_imu_auto_dma.sv`, `rtl/serial/asp_uart_core.sv`, `rtl/pwm/asp_pwm_decoder.sv`
+
+### `[SPEC-FAB-18]` Profiling: What Happened When (planned)
+* **Requirement**: chosen events in the FPGA are recorded with the clock counter's value: a packet in or out, a bus access, an RC pulse measured, a motor frame sent.
+* **Requirement**: events are kept in a memory of their own and sent on channel `0x04` only when no other packet waits. Recording never delays a motor command. Lost events are counted.
+* **Requirement**: the host shows them on one time line with the processor's events. For that the clock counter is converted with the clock frequency, and both clocks are compared regularly.
+
+  ![Events and the clock counter lead to the trace block, then the arbiter, then the studio](assets/profiling-planned.svg)
+* **Status**: not built. `rtl/asp_ila_trace.sv` exists, but no design contains it, it has no test, and the router has no way for channel `0x04`. The counter `sys_timestamp` counts clocks, not
+  nanoseconds as some texts say. What can be seen today is in [DEBUGGING.md](DEBUGGING.md).
 
 ### `[SPEC-FAB-05]` Stand-Alone Regression
 * **Requirement**: `tools/run_cocotb.py` runs every target in `sim/CMakeLists.txt` from any directory. A target that does not build or prints no result fails.
@@ -101,17 +144,7 @@ flowchart TB
 
 ## 2. Simulator and Studio
 
-```mermaid
-flowchart LR
-    S["Studio (imgui)"] --> H["FpgaHost<br/>read_reg, write_reg, TLPs"]
-    T["Tests, scripts"] --> H
-    H --> X{"Transport"}
-    X --> SP["SPI at the pins"]
-    X --> AX["AXI-Lite at the bridge"]
-    X --> BD["Board: spidev or UIO (later)"]
-    SP --> V["Verilator model of the real RTL"]
-    AX --> V
-```
+![Studio, tests and scripts use FpgaHost, which talks to a Verilator model of the real RTL over SPI or AXI-Lite, or to a real FPGA through a board](assets/host-stack.svg)
 
 ### `[SPEC-FAB-06]` One Host API Over Any Transport
 * **Requirement**: `FpgaHost` reads and writes registers and sends and receives TLPs through a `Transport`. It does not know which transport

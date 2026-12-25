@@ -1,0 +1,30 @@
+title: "Planned: AXI-Stream packets, one bus controller, exchangeable register bus"
+desc: The SPI link or the Zynq AXI DMA turns the outside into a 32-bit AXI-Stream. Register stages and queues carry it to the router and the bus controller, the only bus master. Behind the controller is Wishbone or AXI-Lite. Answers and block streams go through an arbiter that keeps packets whole, a queue and a register stage back to the link.
+grid: {col: 176, row: 88, gap_x: 62, gap_y: 58}
+nodes:
+  - {id: link, label: "SPI link", text: ["wires to 32-bit words", "CRC32"], at: [0, 0], kind: accent}
+  - {id: dma, label: "Zynq AXI DMA", text: ["same stream"], at: [0, 1], kind: accent}
+  - {id: r1, label: "Register stage", text: ["`asp_axis_reg`"], at: [1, 0], kind: muted}
+  - {id: qi, label: "Packet queue", text: ["block memory", "good CRC only"], at: [2, 0], kind: mem}
+  - {id: rt, label: "Router", text: ["by channel"], at: [3, 0], kind: hw}
+  - {id: bc, label: "Bus controller", text: ["the only master", "stream to bus"], at: [4, 0], kind: hw}
+  - {id: r2, label: "Register stage", text: ["`asp_axis_reg`"], at: [1, 1], kind: muted}
+  - {id: qo, label: "Packet queue", text: ["block memory"], at: [2, 1], kind: mem}
+  - {id: arb, label: "Arbiter", text: ["never mixes", "two packets"], at: [3, 1], kind: hw}
+  - {id: bus, label: "Register bus", text: ["Wishbone or AXI-Lite", "decode, time limit"], at: [5, 0], kind: default}
+  - {id: blk, label: "Blocks, all with the same bus port", text: ["system, motors, RC inputs, UART, NeoPixel, IMU"], at: [1, 2.1], span: [5, 1], kind: soft}
+groups:
+  - {id: tr, label: "Transport", contains: [link, dma], kind: accent}
+edges:
+  - {from: link, to: r1}
+  - {from: r1, to: qi}
+  - {from: qi, to: rt}
+  - {from: rt, to: bc}
+  - {from: bc, to: bus, both: true}
+  - {from: bus, to: blk, both: true}
+  - {from: bc, to: arb, route: vh, label: answers, dashed: true}
+  - {from: blk, to: arb, dashed: true}
+  - {from: arb, to: qo}
+  - {from: qo, to: r2}
+  - {from: r2, to: tr}
+notes: ["All arrows between the coloured parts of the upper two rows: 32-bit AXI-Stream (tdata, tvalid, tready, tlast), 16 words for each packet."]

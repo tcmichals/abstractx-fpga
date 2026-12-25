@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1304 966" width="1304" height="966" role="img" aria-labelledby="t d">
+<title id="t">Everything inside the Tang Nano 20K design</title>
+<desc id="d">The 27 MHz clock pin feeds a PLL that makes 81 MHz and a power-on reset for all parts. The SPI pins lead to the SPI frontend. Its packets go through the queue in, the router and the Wishbone master to the address decoder in asp_top. The decoder selects one of five blocks. System registers drive the six board LEDs, the DShot block the four motor pins, the PWM decoder reads six RC pins, the UART is built in without pins, and the NeoPixel block drives the strip. Answers and UART packets go through the arbiter and the queue out back to the SPI frontend. INT_REQ is high while the queue out holds a packet.</desc>
+<defs>
+<marker id="a42d8f5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#42d8f5"/></marker>
+<marker id="a42d8f5s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10 0 L0 5 L10 10 Z" fill="#42d8f5"/></marker>
+<marker id="a4ade80" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#4ade80"/></marker>
+<marker id="a4ade80s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10 0 L0 5 L10 10 Z" fill="#4ade80"/></marker>
+<marker id="a64748b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#64748b"/></marker>
+<marker id="a64748bs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10 0 L0 5 L10 10 Z" fill="#64748b"/></marker>
+<marker id="a7dd3fc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#7dd3fc"/></marker>
+<marker id="a7dd3fcs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10 0 L0 5 L10 10 Z" fill="#7dd3fc"/></marker>
+<marker id="a9fb3d9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#9fb3d9"/></marker>
+<marker id="a9fb3d9s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10 0 L0 5 L10 10 Z" fill="#9fb3d9"/></marker>
+<marker id="ab79cff" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#b79cff"/></marker>
+<marker id="ab79cffs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10 0 L0 5 L10 10 Z" fill="#b79cff"/></marker>
+<marker id="af5b942" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#f5b942"/></marker>
+<marker id="af5b942s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10 0 L0 5 L10 10 Z" fill="#f5b942"/></marker>
+<marker id="af87171" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#f87171"/></marker>
+<marker id="af87171s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10 0 L0 5 L10 10 Z" fill="#f87171"/></marker>
+</defs>
+<rect width="100%" height="100%" rx="18" fill="#0f1a30"/>
+<text x="30" y="52" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="800" fill="#f2f6ff" text-anchor="start">Everything inside the Tang Nano 20K design</text>
+<rect x="30" y="568" width="1244" height="140" rx="16" fill="#7dd3fc" fill-opacity="0.05" stroke="#7dd3fc" stroke-opacity="0.7" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="44" y="588" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#7dd3fc" text-anchor="start" letter-spacing="1.2">BLOCKS ON THE WISHBONE BUS</text>
+<path d="M240 140 L302 140" fill="none" stroke="#9fb3d9" stroke-width="2" marker-end="url(#a9fb3d9)"/>
+<path d="M494 140 L556 140" fill="none" stroke="#9fb3d9" stroke-width="2" marker-end="url(#a9fb3d9)"/>
+<path d="M240 301 L302 301" fill="none" stroke="#9fb3d9" stroke-width="2" marker-end="url(#a9fb3d9)" marker-start="url(#a9fb3d9s)"/>
+<path d="M494 301 L556 301" fill="none" stroke="#9fb3d9" stroke-width="2" marker-end="url(#a9fb3d9)"/>
+<path d="M748 301 L810 301" fill="none" stroke="#9fb3d9" stroke-width="2" marker-end="url(#a9fb3d9)"/>
+<path d="M1002 301 L1064 301" fill="none" stroke="#9fb3d9" stroke-width="2" marker-end="url(#a9fb3d9)"/>
+<path d="M1160 347 L1160 395" fill="none" stroke="#9fb3d9" stroke-width="2" marker-end="url(#a9fb3d9)" marker-start="url(#a9fb3d9s)"/>
+<path d="M1160 487 L1160 568" fill="none" stroke="#9fb3d9" stroke-width="2" marker-end="url(#a9fb3d9)" marker-start="url(#a9fb3d9s)"/>
+<path d="M810 441 L748 441" fill="none" stroke="#9fb3d9" stroke-width="2" marker-end="url(#a9fb3d9)"/>
+<path d="M556 441 L398 441 L398 347" fill="none" stroke="#9fb3d9" stroke-width="2" marker-end="url(#a9fb3d9)"/>
+<path d="M144 690 L144 794" fill="none" stroke="#9fb3d9" stroke-width="2" marker-end="url(#a9fb3d9)"/>
+<path d="M398 690 L398 794" fill="none" stroke="#9fb3d9" stroke-width="2" marker-end="url(#a9fb3d9)" marker-start="url(#a9fb3d9s)"/>
+<path d="M652 794 L652 690" fill="none" stroke="#9fb3d9" stroke-width="2" marker-end="url(#a9fb3d9)"/>
+<path d="M906 690 L906 794" fill="none" stroke="#9fb3d9" stroke-width="2" stroke-dasharray="7 5"/>
+<path d="M1160 690 L1160 794" fill="none" stroke="#9fb3d9" stroke-width="2" marker-end="url(#a9fb3d9)"/>
+<rect x="48" y="94" width="192" height="92" rx="12" fill="#151f33" stroke="#64748b" stroke-width="2"/>
+<text x="144" y="136" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">Clock</text>
+<text x="144" y="157" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">27 MHz, pin 4</text>
+<rect x="302" y="94" width="192" height="92" rx="12" fill="#2a2416" stroke="#f5b942" stroke-width="2"/>
+<text x="398" y="127.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">PLL</text>
+<text x="398" y="148.5" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">rPLL</text>
+<text x="398" y="165.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">81 MHz for all parts</text>
+<rect x="556" y="94" width="192" height="92" rx="12" fill="#2a2416" stroke="#f5b942" stroke-width="2"/>
+<text x="652" y="127.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">Power-on reset</text>
+<text x="652" y="148.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">0.8 ms after the</text>
+<text x="652" y="165.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">clock is stable</text>
+<rect x="810" y="94" width="192" height="92" rx="12" fill="#2a2416" stroke="#f5b942" stroke-width="2"/>
+<text x="906" y="127.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">Clock counter</text>
+<text x="906" y="148.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">64 bits, in <tspan font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace">asp_top</tspan></text>
+<text x="906" y="165.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">to system and UART</text>
+<rect x="48" y="255" width="192" height="92" rx="12" fill="#151f33" stroke="#64748b" stroke-width="2"/>
+<text x="144" y="288.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">SPI pins</text>
+<text x="144" y="309.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">CS 27, SCLK 28</text>
+<text x="144" y="326.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">IO0 25, IO1 26</text>
+<rect x="302" y="255" width="192" height="92" rx="12" fill="#1d1a3f" stroke="#b79cff" stroke-width="2"/>
+<text x="398" y="280" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">SPI frontend</text>
+<text x="398" y="301" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">asp_spi_frontend</text>
+<text x="398" y="318" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">CS filter, commands,</text>
+<text x="398" y="335" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">CRC32</text>
+<rect x="556" y="255" width="192" height="92" rx="12" fill="#122b22" stroke="#4ade80" stroke-width="2"/>
+<text x="652" y="288.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">Queue in</text>
+<text x="652" y="309.5" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">asp_tlp_fifo</text>
+<text x="652" y="326.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">16 packets</text>
+<rect x="810" y="255" width="192" height="92" rx="12" fill="#2a2416" stroke="#f5b942" stroke-width="2"/>
+<text x="906" y="288.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">Router</text>
+<text x="906" y="309.5" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">asp_router</text>
+<text x="906" y="326.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">by channel</text>
+<rect x="1064" y="255" width="192" height="92" rx="12" fill="#2a2416" stroke="#f5b942" stroke-width="2"/>
+<text x="1160" y="288.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">Wishbone master</text>
+<text x="1160" y="309.5" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">asp_wishbone_master</text>
+<text x="1160" y="326.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">ends after 256 clocks</text>
+<rect x="48" y="395" width="192" height="92" rx="12" fill="#2d1720" stroke="#f87171" stroke-width="2"/>
+<text x="144" y="437" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">INT_REQ</text>
+<text x="144" y="458" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">pin 29</text>
+<rect x="556" y="395" width="192" height="92" rx="12" fill="#122b22" stroke="#4ade80" stroke-width="2"/>
+<text x="652" y="428.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">Queue out</text>
+<text x="652" y="449.5" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">asp_tlp_fifo</text>
+<text x="652" y="466.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">16 packets</text>
+<rect x="810" y="395" width="192" height="92" rx="12" fill="#2a2416" stroke="#f5b942" stroke-width="2"/>
+<text x="906" y="428.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">Arbiter</text>
+<text x="906" y="449.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">in <tspan font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace">asp_router</tspan></text>
+<text x="906" y="466.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">1 answers, 2 UART</text>
+<rect x="1064" y="395" width="192" height="92" rx="12" fill="#2a2416" stroke="#f5b942" stroke-width="2"/>
+<text x="1160" y="428.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">Address decoder</text>
+<text x="1160" y="449.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">in <tspan font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace">asp_top</tspan></text>
+<text x="1160" y="466.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">selects one block</text>
+<rect x="48" y="598" width="192" height="92" rx="12" fill="#16263b" stroke="#7dd3fc" stroke-width="2"/>
+<text x="144" y="631.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">System</text>
+<text x="144" y="652.5" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">asp_sys_regs</text>
+<text x="144" y="669.5" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">0x000</text>
+<rect x="302" y="598" width="192" height="92" rx="12" fill="#16263b" stroke="#7dd3fc" stroke-width="2"/>
+<text x="398" y="623" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">Motors</text>
+<text x="398" y="644" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">asp_dshot_core</text>
+<text x="398" y="661" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">4 x <tspan font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace">asp_dshot_answer</tspan></text>
+<text x="398" y="678" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">0x200</text>
+<rect x="556" y="598" width="192" height="92" rx="12" fill="#16263b" stroke="#7dd3fc" stroke-width="2"/>
+<text x="652" y="631.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">RC inputs</text>
+<text x="652" y="652.5" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">asp_pwm_decoder</text>
+<text x="652" y="669.5" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">0x300</text>
+<rect x="810" y="598" width="192" height="92" rx="12" fill="#16263b" stroke="#7dd3fc" stroke-width="2"/>
+<text x="906" y="631.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">UART</text>
+<text x="906" y="652.5" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">asp_uart_core</text>
+<text x="906" y="669.5" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">0x500</text>
+<rect x="1064" y="598" width="192" height="92" rx="12" fill="#16263b" stroke="#7dd3fc" stroke-width="2"/>
+<text x="1160" y="631.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">NeoPixel</text>
+<text x="1160" y="652.5" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">asp_neopixel_core</text>
+<text x="1160" y="669.5" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">0x600</text>
+<rect x="48" y="794" width="192" height="92" rx="12" fill="#151f33" stroke="#64748b" stroke-width="2"/>
+<text x="144" y="836" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">6 board LEDs</text>
+<text x="144" y="857" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">for debugging</text>
+<rect x="302" y="794" width="192" height="92" rx="12" fill="#151f33" stroke="#64748b" stroke-width="2"/>
+<text x="398" y="827.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">4 motor pins</text>
+<text x="398" y="848.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">42, 41, 56, 54</text>
+<text x="398" y="865.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">both directions</text>
+<rect x="556" y="794" width="192" height="92" rx="12" fill="#151f33" stroke="#64748b" stroke-width="2"/>
+<text x="652" y="827.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">6 RC pins</text>
+<text x="652" y="848.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">48, 55, 74,</text>
+<text x="652" y="865.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">77, 30, 31</text>
+<rect x="810" y="794" width="192" height="92" rx="12" fill="#151f33" stroke="#64748b" stroke-width="2"/>
+<text x="906" y="827.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">No pins yet</text>
+<text x="906" y="848.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">built in, not</text>
+<text x="906" y="865.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">connected</text>
+<rect x="1064" y="794" width="192" height="92" rx="12" fill="#151f33" stroke="#64748b" stroke-width="2"/>
+<text x="1160" y="827.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">Strip</text>
+<text x="1160" y="848.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">pin 80, and the</text>
+<text x="1160" y="865.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">board's own: 79</text>
+<text x="30" y="922" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="start">Answers go from the Wishbone master to the arbiter, and the UART's own packets too. INT_REQ is high while the queue out holds a packet.</text>
+<text x="30" y="942" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="start">The IMU block is left out here (IMU_ENABLE = 0). Grey: pins of the board.</text>
+</svg>

@@ -105,6 +105,8 @@ not guessed.
 * **Requirement**: `make -f hw/Makefile tang_nano20k_link` builds a design with the SPI link, `INT_REQ`, 4 DShot motors,
   6 RC PWM inputs, the NeoPixel strip and the board LEDs (owner, 2026-12-24), without the IMU block (owner, 2026-12-25: the E902 reads the IMU). Clock 81 MHz from the PLL ([SPEC-TN20K-05]), power-on reset, one dummy byte ([SPEC-TLP-TURN-01]).
 
+  ![All parts of the design with their modules and pins: clock, SPI frontend, queues, router, Wishbone master, address decoder and five blocks](assets/inside.svg)
+
   | Signal | FPGA pin | A7Z header pin |
   | :--- | :--- | :--- |
   | CS | 27 | 7 (PB0) |
@@ -139,6 +141,14 @@ not guessed.
   bitstream. Reason: on 2026-12-25 a design reported at 126 MHz read registers wrongly at 108 MHz; the same placement was right at 81 and 54 MHz.
   Two thirds is a chosen margin, to be tightened once the cause in the report is known.
 * **Verified by**: `fpga-build`. **Status**: see `engineering_log.md`.
+
+### `[SPEC-TN20K-06]` Serial Debug Output Over USB (planned)
+* **Requirement**: the design reports the state of the SPI link as text over the Nano's USB serial port (FPGA pins 69 and 70, 115,200 baud), without using the SPI link and without
+  changing its behaviour: frames, good packets, CRC errors, frames that ended early and after how many bits, and the first error since the last report.
+* **Why**: when the link does not work, nothing that needs the link can say why (owner, 2026-12-24). 11,520 bytes a second are enough for counts, not for every packet.
+* **Status**: not built. See [DEBUGGING.md](../../docs/DEBUGGING.md).
+
+  ![A debug block listens to the SPI frontend and sends text over the serial pins and the USB chip to the PC](assets/serial-debug.svg)
 
 ### `[SPEC-TN20K-03]` Feature Set and Resource Budget
 * **Feature set** (decided 2026-10-14):

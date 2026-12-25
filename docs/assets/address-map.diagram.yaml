@@ -1,0 +1,25 @@
+title: "How an address finds its register"
+desc: The packet carries a 32-bit address, for example 0x40000210. The upper 24 bits, 0x400002, select the motor block. The lower 8 bits, 0x10, select the register inside the block, the speed of motor 1. If no block has the address, the access ends after 256 clocks and the answer has an error flag and the value 0xFFFFFFFF.
+grid: {col: 210, row: 84, gap_x: 70, gap_y: 40}
+nodes:
+  - {id: a, label: "Packet address", text: ["`0x40000210`"], at: [0, 1], kind: accent}
+  - {id: hi, label: "Upper 24 bits", text: ["`0x400002`", "which block"], at: [1, 0.45], kind: hw}
+  - {id: lo, label: "Lower 8 bits", text: ["`0x10`", "which register"], at: [1, 1.55], kind: hw}
+  - {id: s0, label: "System", text: ["`0x400000xx`"], at: [2.2, -0.9], span: [1, 0.8], kind: muted}
+  - {id: s1, label: "IMU", text: ["`0x400001xx`"], at: [2.2, -0.05], span: [1, 0.8], kind: muted}
+  - {id: s2, label: "Motors", text: ["`0x400002xx`"], at: [2.2, 0.8], span: [1, 0.8], kind: accent}
+  - {id: s3, label: "RC inputs", text: ["`0x400003xx`"], at: [2.2, 1.65], span: [1, 0.8], kind: muted}
+  - {id: s5, label: "UART", text: ["`0x400005xx`"], at: [2.2, 2.5], span: [1, 0.8], kind: muted}
+  - {id: s6, label: "NeoPixel", text: ["`0x400006xx`"], at: [2.2, 3.35], span: [1, 0.8], kind: muted}
+  - {id: r0, label: "Mode", text: ["`0x00`"], at: [3.4, -0.05], span: [1, 0.8], kind: muted}
+  - {id: r1, label: "Motor on or off", text: ["`0x04`"], at: [3.4, 0.8], span: [1, 0.8], kind: muted}
+  - {id: r2, label: "Speed of motor 1", text: ["`0x10`"], at: [3.4, 1.65], span: [1, 0.8], kind: accent}
+  - {id: r3, label: "Speed of motor 2", text: ["`0x14`"], at: [3.4, 2.5], span: [1, 0.8], kind: muted}
+  - {id: no, label: "No block has it", text: ["ends after 256 clocks", "error flag, `0xFFFFFFFF`"], at: [1, 3.3], kind: warn}
+groups:
+  - {id: pages, label: "Blocks, 256 bytes each", contains: [s0, s1, s2, s3, s5, s6], kind: soft}
+  - {id: regs, label: "In the motor block", contains: [r0, r1, r2, r3], kind: soft}
+edges:
+  - {from: a, to: hi, route: hvh}
+  - {from: a, to: lo, route: hvh}
+notes: ["A packet can write up to 9 registers in a row: the address goes up by 4 for each."]
