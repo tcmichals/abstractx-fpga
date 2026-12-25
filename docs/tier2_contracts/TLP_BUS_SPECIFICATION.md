@@ -119,7 +119,7 @@ implementation is `asp_spi_frontend`, `asp_tlp_fifo` and `asp_top` in this repos
 | Signal | Driver | Idle level | Function |
 |---|---|---|---|
 | `CS` | host | high | Frame select. Low for exactly one command |
-| `SCLK` | host | low | Clock, SPI mode 0: sampled on the rising edge, changed after the falling edge |
+| `SCLK` | host | low | Clock, SPI mode 0: both ends sample on the rising edge. The host changes its data after the falling edge, the FPGA after the rising edge (TURN-4) |
 | `IO0` | host; FPGA in read data | not driven | Command, and the even bit of each data pair |
 | `IO1` | host in write data; FPGA in read data | not driven | The odd bit of each data pair |
 | `INT_REQ` | FPGA | low | High while a packet waits for the host |
@@ -168,10 +168,11 @@ The FPGA has no clock domain for SCLK. It samples every input with `clk`, so its
 | t<sub>CSS</sub> | `CS` low to the first SCLK rising edge | 5 T | - | 46.3 ns | ≥ 50 ns |
 | t<sub>CSH</sub> | Last SCLK falling edge to `CS` high | 1 T | - | 9.3 ns | > 100 ns |
 | t<sub>CSW</sub> | `CS` high between frames | (`CS_FILTER` + 2) T | - | 74.1 ns | > 100 ns |
-| t<sub>CH</sub> | SCLK high | 2 T | - | 18.5 ns | 50 ns |
-| t<sub>CL</sub> | SCLK low, in read data | t<sub>V</sub> + t<sub>PD</sub> + t<sub>SU</sub> | - | see below | 50 ns |
+| t<sub>CH</sub>, t<sub>CL</sub> | SCLK high, SCLK low | 2 T | - | 18.5 ns | 50 ns |
+| t<sub>CYC</sub> | SCLK period, in read data | t<sub>V</sub> + t<sub>PD</sub> + t<sub>SU</sub> | - | see below | 100 ns |
 | t<sub>DS</sub>, t<sub>DH</sub> | Write data stable before and after the rising edge | 1 T | - | 9.3 ns | about 50 ns |
-| t<sub>V</sub> | SCLK falling edge to valid read data at the FPGA | - | 3 T | 27.8 ns | - |
+| t<sub>V</sub> | SCLK rising edge to the next valid read data at the FPGA | - | 3 T | 27.8 ns | - |
+| t<sub>HO</sub> | Read data held at the FPGA after the rising edge that samples it | 2 T | - | 18.5 ns | - |
 | t<sub>PD</sub> | Delay of pins and wires, SCLK out and data back | - | - | - | about 15 ns |
 | t<sub>SU</sub> | Setup time of the host's data input | - | - | - | not known |
 | t<sub>GAP</sub> | Pause between the command and the data phase | 0 | no limit | - | about 1 µs |
@@ -181,13 +182,12 @@ The FPGA has no clock domain for SCLK. It samples every input with `clk`, so its
 * **TIME-1** The host shall keep every minimum and maximum in the table.
 * **TIME-2** The FPGA shall work at each of its limits.
 
-![After SCLK falls the FPGA needs up to 27.8 ns and the wires about 15 ns; about 7 ns are left before the host samples at 50 ns](assets/dual-spi-timing.svg)
+![After the rising edge the FPGA needs up to 27.8 ns and the wires about 15 ns; about 57 ns are left before the host samples at the next rising edge, 100 ns](assets/dual-spi-timing.svg)
 
-*Figure 4. t<sub>CL</sub> limits the clock.*
+*Figure 4. t<sub>CYC</sub> limits the clock.*
 
-**Maximum clock.** SCLK is limited by t<sub>CL</sub> ≥ 3 T + t<sub>PD</sub> + t<sub>SU</sub>. In the reference configuration 7 ns remain for t<sub>SU</sub> at 10 MHz, and with
-t<sub>SU</sub> = 0 the limit is 11.7 MHz. At 5 MHz 57 ns remain, at twice the time per packet; this is the first change to make if long wires cause errors.
-A higher clock needs a faster `clk`, a host that samples later, or a separate SCLK clock domain.
+**Maximum clock.** SCLK is limited by t<sub>CYC</sub> ≥ 3 T + t<sub>PD</sub> + t<sub>SU</sub>. In the reference configuration 57 ns remain for t<sub>SU</sub> at
+10 MHz, and 7 ns at 20 MHz. A clock above 10 MHz has not been tried. If long wires cause errors, a slower clock is the first change to make.
 
 > The values under *Reference link* come from register settings and estimates. They have not been measured with an oscilloscope.
 
@@ -201,29 +201,32 @@ A higher clock needs a faster `clk`, a host that samples later, or a separate SC
 *Figure 5. Two packets fetched after one edge, then a third.*
 
 * **INT-1** `INT_REQ` shall be high exactly while the number of waiting packets is not 0. It is a level, not a pulse per packet.
-* **INT-2** The host shall interrupt on the rising edge. The handler shall only wake the link task and shall not use the bus.
-* **INT-3** When woken, or when it has a packet to send, the link task shall read the status and act on the first matching row, then repeat:
+* **INT-2** The host shall interrupt on the rising edge. The handler shall not wait for the bus: it may start one status read, and nothing else.
+* **INT-3** When woken, or when it has a packet to send, the link shall read the status and act on the first matching row, then repeat:
 
   | Status | Action |
   |---|---|
   | Not valid | Read the status again. After 3 in a row: stop, and look again after 10 ms |
-  | Packets waiting | Read one packet, check its CRC, pass it on |
+  | Packets waiting | Read as many packets as the status says, check each CRC, pass them on |
   | Ready, and a packet to send | Write one packet |
   | Not ready, and a packet to send | Read the status again, up to 100 times |
   | None of these | Stop, and sleep |
 
-* **INT-4** The task shall sleep only after a status with 0 waiting. After any other status `INT_REQ` can still be high, and no edge would follow.
+  A host without room for a packet shall leave it in the FPGA, and start again when it has room.
+
+* **INT-4** The link shall sleep only if its last status said 0 waiting and no edge came since that status began. It may write one packet in between. After any
+  other status `INT_REQ` can still be high, and no edge would follow.
 * **INT-5** The host's pin sampler shall detect a low level of 1 µs.
 * **INT-6** A wake-up that the host cannot queue shall be kept and repeated.
-* **INT-7** The task shall read the status once at its start, because `INT_REQ` can be high already.
+* **INT-7** The link shall read the status once at its start, because `INT_REQ` can be high already.
 
 **Why no packet is missed.** A status with 0 waiting proves that `INT_REQ` was low at the end of its command byte, and had been since the previous
-packet, about 1 µs. By INT-5 the host has seen that low level. A later packet therefore causes a new edge. An edge while the task is
+packet, about 1 µs. By INT-5 the host has seen that low level. A later packet therefore causes a new edge. An edge while the link is
 awake causes one more status read and nothing else.
 
-**Time to drain.** One packet takes 29.6 µs of SCLK (status and read). A full queue of 16 takes 0.47 ms.
+**Time to drain.** A full queue of 16 takes 0.43 ms of SCLK: a status, 16 reads of 26.8 µs, and a status.
 
-> **Open issue.** Reading has priority over sending, so a motor command can wait up to 0.47 ms behind a full queue. To be decided before the first flight.
+> **Open issue.** Reading has priority over sending, so a motor command can wait more than 0.43 ms behind a full queue. To be decided before the first flight.
 
 * **Method**: `Test`
 * **Verified by**: `host-tests` (`tests/test_dual_spi.py`, `tests/test_link_stress.py`)
@@ -255,6 +258,7 @@ The error flags are cleared by the status read that reports them.
 | INT-1 | `tests/test_dual_spi.py` |
 | INT-2 to INT-4, INT-6, INT-7 | `AbstractX` `sim/test_e902_fpga_cosim.cpp`: the E902's driver and link code against this RTL. The limit of 100 status reads (INT-3) is not tested |
 | INT-5 | Inspection: the E902 samples the pin at 24 MHz (42 ns). Its 32 kHz reset default would not be enough |
+| TURN-4 | `tests/test_dual_spi.py`: the shortest period, and the hold time |
 | TURN-1 to TURN-3, CS-1 | `test_asp_spi_pins_cocotb`; `sim/test_e902_fpga_cosim.cpp` |
 | LINK-1 to LINK-8 | `tests/test_link_stress.py`, `tests/test_dual_spi.py`, `tests/test_host.py`; `sim/test_e902_fpga_cosim.cpp` |
 | Section 3.6 | `tests/test_link_stress.py`; `sim/test_e902_fpga_cosim.cpp` |
@@ -285,11 +289,13 @@ The error flags are cleared by the status read that reports them.
 
 ### `[SPEC-TLP-TURN-01]` Who drives the data wires in a dual read
 * **TURN-1** With `DUAL_TURNAROUND = 4`, the first byte of a dual read (`0xA0`, `0xA2`) shall be a dummy byte: neither end drives it, and the host drops
-  it. The FPGA shall not drive before its end, because the host can still drive `IO0` after the command.
+  it. The FPGA shall not drive before the last rising edge of the dummy byte, because the host can still drive `IO0` after the command.
 * **TURN-2** The FPGA shall drive the last bits until the rising edge that samples them, and shall release both wires within 3 T after it. The host's
   controller takes `IO0` back when its clock stops, before `CS` goes high.
 * **TURN-3** The host shall not drive a data wire, and shall not pause the clock, from the first clock of the dummy byte to the last of the data.
-* **Configuration**: the default, `DUAL_TURNAROUND = 0`, has no dummy byte. Both ends can then drive `IO0`; do not use it with an E902 host.
+* **TURN-4** With `DUAL_TURNAROUND = 4`, the FPGA shall put the first bit pair on the wires after the last rising edge of the dummy byte, and each next pair
+  after the rising edge that samples the one before. The data then has a whole SCLK period to reach the host, not half of one.
+* **Configuration**: the default, `DUAL_TURNAROUND = 0`, has no dummy byte, and the FPGA changes its data after the falling edge. Both ends can then drive `IO0`; do not use it with an E902 host.
 * **Method**: `Test`
 * **Verified by**: `cocotb-regression` (`test_asp_spi_pins_cocotb`: 108 MHz clock, 10 MHz SCLK, 15 ns delay). In use on a Tang Nano 20K since 2026-12-24.
 

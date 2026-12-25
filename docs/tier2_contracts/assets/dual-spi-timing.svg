@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 372" width="1000" height="372" role="img" aria-labelledby="t d" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">
 <title id="t">What limits the speed: one bit pair of a read at 10 MHz</title>
-<desc id="d">SCLK falls. The FPGA needs up to 3 clocks of 9.26 ns, 27.8 ns, to see it and change the data. Wire delay takes about 15 ns. About 7 ns remain before the host samples at the rising edge, 50 ns after the fall.</desc>
+<desc id="d">SCLK rises and the host samples the bit pair before. The FPGA needs up to 3 clocks of 9.26 ns, 27.8 ns, to see the edge and change the data. Wire delay takes about 15 ns. About 57 ns remain before the host samples at the next rising edge, 100 ns after the first.</desc>
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#aebcda"/></marker></defs>
 <rect width="1000" height="372" rx="12" fill="#0f1a30"/>
 <text x="24.0" y="34.0" font-size="19" fill="#f2f6ff" text-anchor="start" font-weight="600">What limits the speed: one bit pair of a read at 10 MHz</text>
@@ -8,27 +8,27 @@
 <text x="24.0" y="158.0" font-size="13" fill="#f2f6ff" text-anchor="start" font-weight="600">FPGA clock</text>
 <text x="24.0" y="212.0" font-size="13" fill="#f2f6ff" text-anchor="start" font-weight="600">IO0/IO1 at FPGA</text>
 <text x="24.0" y="266.0" font-size="13" fill="#f2f6ff" text-anchor="start" font-weight="600">IO0/IO1 at host</text>
-<line x1="224.0" y1="70.0" x2="224.0" y2="326.0" stroke="#aebcda" stroke-width="1" stroke-dasharray="3 4"/>
-<line x1="429.6" y1="70.0" x2="429.6" y2="326.0" stroke="#f5b942" stroke-width="1" stroke-dasharray="3 4"/>
-<line x1="540.6" y1="70.0" x2="540.6" y2="326.0" stroke="#f5b942" stroke-width="1" stroke-dasharray="3 4"/>
-<line x1="594.0" y1="70.0" x2="594.0" y2="326.0" stroke="#42d8f5" stroke-width="1" stroke-dasharray="3 4"/>
-<polyline points="150.0,84.0 224.0,84.0 224.0,112.0 594.0,112.0 594.0,84.0 964.0,84.0" fill="none" stroke="#42d8f5" stroke-width="2.0"/>
-<polyline points="155.5,138.0 189.7,138.0 189.7,166.0 224.0,166.0 224.0,138.0 258.3,138.0 258.3,166.0 292.5,166.0 292.5,138.0 326.8,138.0 326.8,166.0 361.0,166.0 361.0,138.0 395.3,138.0 395.3,166.0 429.6,166.0 429.6,138.0 463.8,138.0 463.8,166.0 498.1,166.0 498.1,138.0 532.3,138.0 532.3,166.0 566.6,166.0 566.6,138.0 600.9,138.0 600.9,166.0 635.1,166.0 635.1,138.0 669.4,138.0 669.4,166.0 703.6,166.0 703.6,138.0 737.9,138.0 737.9,166.0 772.1,166.0 772.1,138.0 806.4,138.0 806.4,166.0 840.7,166.0 840.7,138.0 874.9,138.0 874.9,166.0 909.2,166.0 909.2,138.0 943.4,138.0 943.4,166.0 964.0,166.0" fill="none" stroke="#f5b942" stroke-width="1.4"/>
-<rect x="150.0" y="192.0" width="279.6" height="28" rx="4" fill="#64748b" fill-opacity="0.16" stroke="#64748b"/>
-<text x="289.8" y="210.3" font-size="12" fill="#f2f6ff" text-anchor="middle" font-weight="400">bit pair before</text>
-<rect x="429.6" y="192.0" width="534.4" height="28" rx="4" fill="#f5b942" fill-opacity="0.16" stroke="#f5b942"/>
-<text x="696.8" y="210.3" font-size="12" fill="#f2f6ff" text-anchor="middle" font-weight="400">this bit pair</text>
-<rect x="150.0" y="246.0" width="390.6" height="28" rx="4" fill="#64748b" fill-opacity="0.16" stroke="#64748b"/>
-<text x="345.3" y="264.3" font-size="12" fill="#f2f6ff" text-anchor="middle" font-weight="400">bit pair before</text>
-<rect x="540.6" y="246.0" width="423.4" height="28" rx="4" fill="#f5b942" fill-opacity="0.16" stroke="#f5b942"/>
-<text x="752.3" y="264.3" font-size="12" fill="#f2f6ff" text-anchor="middle" font-weight="400">this bit pair</text>
-<line x1="224.0" y1="298.0" x2="429.6" y2="298.0" stroke="#aebcda" stroke-width="1.2" marker-start="url(#a)" marker-end="url(#a)"/>
-<text x="326.8" y="317.0" font-size="12" fill="#f2f6ff" text-anchor="middle" font-weight="400">tV: up to 3 T = 27.8 ns</text>
-<line x1="429.6" y1="298.0" x2="540.6" y2="298.0" stroke="#aebcda" stroke-width="1.2" marker-start="url(#a)" marker-end="url(#a)"/>
-<text x="485.1" y="317.0" font-size="12" fill="#f2f6ff" text-anchor="middle" font-weight="400">tPD: ~15 ns</text>
-<line x1="540.6" y1="298.0" x2="594.0" y2="298.0" stroke="#aebcda" stroke-width="1.2" marker-start="url(#a)" marker-end="url(#a)"/>
-<text x="602.0" y="302.0" font-size="12" fill="#f2f6ff" text-anchor="start" font-weight="400">tSU: about 7 ns left for the host</text>
-<text x="224.0" y="64.0" font-size="12" fill="#aebcda" text-anchor="middle" font-weight="400">SCLK falls</text>
-<text x="594.0" y="64.0" font-size="12" fill="#aebcda" text-anchor="middle" font-weight="400">host samples</text>
-<text x="24.0" y="354.0" font-size="12" fill="#aebcda" text-anchor="start" font-weight="400">T = 9.26 ns (108 MHz). At 5 MHz the host samples 100 ns after the fall, and about 57 ns are left.</text>
+<line x1="216.0" y1="70.0" x2="216.0" y2="326.0" stroke="#aebcda" stroke-width="1" stroke-dasharray="3 4"/>
+<line x1="399.3" y1="70.0" x2="399.3" y2="326.0" stroke="#f5b942" stroke-width="1" stroke-dasharray="3 4"/>
+<line x1="498.3" y1="70.0" x2="498.3" y2="326.0" stroke="#f5b942" stroke-width="1" stroke-dasharray="3 4"/>
+<line x1="876.0" y1="70.0" x2="876.0" y2="326.0" stroke="#42d8f5" stroke-width="1" stroke-dasharray="3 4"/>
+<polyline points="150.0,112.0 216.0,112.0 216.0,84.0 546.0,84.0 546.0,112.0 876.0,112.0 876.0,84.0 955.2,84.0" fill="none" stroke="#42d8f5" stroke-width="2.0"/>
+<polyline points="154.9,138.0 185.4,138.0 185.4,166.0 216.0,166.0 216.0,138.0 246.6,138.0 246.6,166.0 277.1,166.0 277.1,138.0 307.7,138.0 307.7,166.0 338.2,166.0 338.2,138.0 368.8,138.0 368.8,166.0 399.3,166.0 399.3,138.0 429.9,138.0 429.9,166.0 460.4,166.0 460.4,138.0 491.0,138.0 491.0,166.0 521.6,166.0 521.6,138.0 552.1,138.0 552.1,166.0 582.7,166.0 582.7,138.0 613.2,138.0 613.2,166.0 643.8,166.0 643.8,138.0 674.3,138.0 674.3,166.0 704.9,166.0 704.9,138.0 735.4,138.0 735.4,166.0 766.0,166.0 766.0,138.0 796.6,138.0 796.6,166.0 827.1,166.0 827.1,138.0 857.7,138.0 857.7,166.0 888.2,166.0 888.2,138.0 918.8,138.0 918.8,166.0 949.3,166.0" fill="none" stroke="#f5b942" stroke-width="1.4"/>
+<rect x="150.0" y="192.0" width="249.3" height="28" rx="4" fill="#64748b" fill-opacity="0.16" stroke="#64748b"/>
+<text x="274.7" y="210.3" font-size="12" fill="#f2f6ff" text-anchor="middle" font-weight="400">bit pair before</text>
+<rect x="399.3" y="192.0" width="555.9" height="28" rx="4" fill="#f5b942" fill-opacity="0.16" stroke="#f5b942"/>
+<text x="677.3" y="210.3" font-size="12" fill="#f2f6ff" text-anchor="middle" font-weight="400">this bit pair</text>
+<rect x="150.0" y="246.0" width="348.3" height="28" rx="4" fill="#64748b" fill-opacity="0.16" stroke="#64748b"/>
+<text x="324.2" y="264.3" font-size="12" fill="#f2f6ff" text-anchor="middle" font-weight="400">bit pair before</text>
+<rect x="498.3" y="246.0" width="456.9" height="28" rx="4" fill="#f5b942" fill-opacity="0.16" stroke="#f5b942"/>
+<text x="726.8" y="264.3" font-size="12" fill="#f2f6ff" text-anchor="middle" font-weight="400">this bit pair</text>
+<line x1="216.0" y1="298.0" x2="399.3" y2="298.0" stroke="#aebcda" stroke-width="1.2" marker-start="url(#a)" marker-end="url(#a)"/>
+<text x="307.7" y="317.0" font-size="12" fill="#f2f6ff" text-anchor="middle" font-weight="400">tV: up to 3 T = 27.8 ns</text>
+<line x1="399.3" y1="298.0" x2="498.3" y2="298.0" stroke="#aebcda" stroke-width="1.2" marker-start="url(#a)" marker-end="url(#a)"/>
+<text x="448.8" y="317.0" font-size="12" fill="#f2f6ff" text-anchor="middle" font-weight="400">tPD: ~15 ns</text>
+<line x1="498.3" y1="298.0" x2="876.0" y2="298.0" stroke="#aebcda" stroke-width="1.2" marker-start="url(#a)" marker-end="url(#a)"/>
+<text x="687.2" y="317.0" font-size="12" fill="#f2f6ff" text-anchor="middle" font-weight="400">tSU: about 57 ns left for the host</text>
+<text x="216.0" y="64.0" font-size="12" fill="#aebcda" text-anchor="middle" font-weight="400">host samples the pair before</text>
+<text x="876.0" y="64.0" font-size="12" fill="#aebcda" text-anchor="middle" font-weight="400">host samples this pair</text>
+<text x="24.0" y="354.0" font-size="12" fill="#aebcda" text-anchor="start" font-weight="400">T = 9.26 ns (108 MHz). At 20 MHz the period is 50 ns, and about 7 ns are left.</text>
 </svg>

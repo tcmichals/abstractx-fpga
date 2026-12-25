@@ -139,37 +139,37 @@ def read_picture():
 
 def timing_picture():
     s = Svg(1000, 372, "What limits the speed: one bit pair of a read at 10 MHz",
-            "SCLK falls. The FPGA needs up to 3 clocks of 9.26 ns, 27.8 ns, to see it and change the data. Wire delay takes about 15 ns. "
-            "About 7 ns remain before the host samples at the rising edge, 50 ns after the fall.")
-    x0, k = 150, 7.4                                # px per ns, from 10 ns before the fall
+            "SCLK rises and the host samples the bit pair before. The FPGA needs up to 3 clocks of 9.26 ns, 27.8 ns, to see the edge and change the data. "
+            "Wire delay takes about 15 ns. About 57 ns remain before the host samples at the next rising edge, 100 ns after the first.")
+    x0, k = 150, 6.6                                # px per ns, from 10 ns before the edge
     X = lambda ns: x0 + k * (ns + 10)
     change, arrive = 3 * T_NS, 3 * T_NS + 15
     rows = {"SCLK": 84, "FPGA clock": 138, "IO0/IO1 at FPGA": 192, "IO0/IO1 at host": 246}
     for n, y in rows.items():
         s.text(24, y + 20, n, 13, TEXT, weight=600)
-    for ns, c in ((0, SUB), (change, FPGA), (arrive, FPGA), (50, HOST)):
+    for ns, c in ((0, SUB), (change, FPGA), (arrive, FPGA), (100, HOST)):
         s.line(X(ns), 70, X(ns), 326, c, 1, "3 4")
-    s.path([(X(-10), 84), (X(0), 84), (X(0), 112), (X(50), 112), (X(50), 84), (X(100), 84)], HOST)
+    s.path([(X(-10), 112), (X(0), 112), (X(0), 84), (X(50), 84), (X(50), 112), (X(100), 112), (X(100), 84), (X(112), 84)], HOST)
     pts, y = [], 138
     n = -1
-    while n * T_NS < 99:
+    while n * T_NS < 111:
         for frac, lvl in ((0, 138), (0.5, 166)):
-            a, b = max(-10, (n + frac) * T_NS), min(100, (n + frac + 0.5) * T_NS)
+            a, b = max(-10, (n + frac) * T_NS), min(112, (n + frac + 0.5) * T_NS)
             if b > a:
                 pts += [(X(a), lvl), (X(b), lvl)]
         n += 1
     s.path(pts, FPGA, 1.4)
     for y, at in ((192, change), (246, arrive)):
         s.box(X(-10), y, X(at) - X(-10), 28, NOBODY, "bit pair before")
-        s.box(X(at), y, X(100) - X(at), 28, FPGA, "this bit pair")
+        s.box(X(at), y, X(112) - X(at), 28, FPGA, "this bit pair")
     for a, b, t in ((0, change, f"tV: up to 3 T = {change:.1f} ns"), (change, arrive, "tPD: ~15 ns")):
         s.line(X(a), 298, X(b), 298, SUB, 1.2, arrows="start end")
         s.text((X(a) + X(b)) / 2, 317, t, 12, TEXT, "middle")
-    s.line(X(arrive), 298, X(50), 298, SUB, 1.2, arrows="start end")
-    s.text(X(50) + 8, 302, f"tSU: about {50 - arrive:.0f} ns left for the host", 12, TEXT)
-    s.text(X(0), 64, "SCLK falls", 12, SUB, "middle")
-    s.text(X(50), 64, "host samples", 12, SUB, "middle")
-    s.text(24, 354, "T = 9.26 ns (108 MHz). At 5 MHz the host samples 100 ns after the fall, and about 57 ns are left.", 12)
+    s.line(X(arrive), 298, X(100), 298, SUB, 1.2, arrows="start end")
+    s.text((X(arrive) + X(100)) / 2, 317, f"tSU: about {100 - arrive:.0f} ns left for the host", 12, TEXT, "middle")
+    s.text(X(0), 64, "host samples the pair before", 12, SUB, "middle")
+    s.text(X(100), 64, "host samples this pair", 12, SUB, "middle")
+    s.text(24, 354, "T = 9.26 ns (108 MHz). At 20 MHz the period is 50 ns, and about 7 ns are left.", 12)
     return s.out()
 
 
@@ -179,7 +179,7 @@ def drain_picture():
             "the status, the second packet, and a status with 0 waiting, then sleeps. INT_REQ fell with the last bits. A third packet gives a new edge.")
     frames = [(190, 86, "status: 1", HOST), (286, 150, "read packet 1", FPGA), (446, 86, "status: 1", HOST), (542, 150, "read packet 2", FPGA),
               (702, 86, "status: 0", HOST), (930, 86, "status: 1", HOST), (1026, 60, "read 3", FPGA)]
-    for y, n in ((92, "Packets"), (92 + 58, "INT_REQ"), (92 + 116, "SPI frames"), (92 + 174, "Link task")):
+    for y, n in ((92, "Packets"), (92 + 58, "INT_REQ"), (92 + 116, "SPI frames"), (92 + 174, "Link")):
         s.text(24, y + 20, n, 13, TEXT, weight=600)
     for x, n in ((130, "1"), (340, "2"), (870, "3")):
         s.box(x, 92, 24, 28, FPGA, n, 13)
@@ -194,7 +194,7 @@ def drain_picture():
                            (688, 180, 334, "falls with the last bits", "middle"), (882, 180, 334, "low before, so a new edge", "start")):
         s.line(x, a, x, b - 14, IRQ, 1, "3 4")
         s.text(x, b, t, 12, TEXT, an)
-    s.text(24, 358, "The task stops only after a status with 0 waiting. Not to scale: a status takes 2.8 µs, a packet 26.8 µs at 10 MHz.", 12)
+    s.text(24, 358, "The link stops only after a status with 0 waiting. Not to scale: a status takes 2.8 µs, a packet 26.8 µs at 10 MHz.", 12)
     return s.out()
 
 

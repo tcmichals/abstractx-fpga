@@ -99,14 +99,15 @@ def pins(host):
 
 
 LIMITS = {
-    "3 T from SCLK low to data, no delay": dict(lo=3, delay=0),
-    "3 T and 2 T of delay": dict(lo=5, delay=2),
+    "period 4 T, no delay": dict(lo=2, hi=2, delay=0),
+    "period 5 T, 2 T of delay": dict(lo=3, hi=2, delay=2),
+    "SCLK low 2 T": dict(lo=2, hi=5, delay=2),
     "SCLK high 2 T": dict(hi=2),
     "CS low 5 T before the first edge": dict(setup=0, lo=5),
     "CS high 1 T after the last edge": dict(hold=1),
     "CS high for CS_FILTER + 2 T": dict(high=8),
     "long pause after the command": dict(gap=5000),
-    "all at once": dict(lo=5, hi=2, setup=0, gap=0, hold=1, high=8),
+    "all at once": dict(lo=5, hi=2, setup=0, gap=0, hold=1, high=8, delay=4),
 }
 
 
@@ -124,9 +125,32 @@ def test_each_time_at_its_limit(host, name):
 # @rule TIME-2
 def test_too_fast_fails(host):
     """The limit is real: 1 T less and the read is wrong."""
-    p = Pins(host.sim, lo=4, delay=2)
-    p.ask(1)
+    p = Pins(host.sim, lo=2, hi=2, delay=2)
+    Pins(host.sim).ask(1)
     assert not intact(p.read(0xA2, 64))
+
+
+# @rule TURN-4
+def test_read_data_stays_2t_after_the_edge_that_samples_it(pins):
+    """The host's hold time: whatever it sees at the rising edge is still there 2 T later."""
+    pins.ask(0x55)
+    pins.begin()
+    pins.single(0xA2)
+    s = pins.s
+    seen = []
+    for _ in range(4 * 65):
+        pins.step(5)
+        at_edge = s.get("spi_io1_o"), s.get("spi_io0_o"), pins.driven()
+        s.set("spi_sclk", 1)
+        pins.step(2)
+        assert (s.get("spi_io1_o"), s.get("spi_io0_o"), pins.driven()) == at_edge
+        pins.step(3)
+        s.set("spi_sclk", 0)
+        seen.append(at_edge)
+    pins.end()
+    assert not any(d for *_, d in seen[:4]) and all(d for *_, d in seen[4:])
+    v = [a << 1 | b for a, b, _ in seen[4:]]
+    assert intact(bytes(v[i] << 6 | v[i + 1] << 4 | v[i + 2] << 2 | v[i + 3] for i in range(0, 256, 4)))
 
 
 # @rule INT-1 DSPI-1 DSPI-2 DSPI-3

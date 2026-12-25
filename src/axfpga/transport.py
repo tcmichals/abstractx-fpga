@@ -62,13 +62,11 @@ class SpiTransport:
         for _ in range(self.dummy + n):
             v = 0
             for _ in range(4):
-                self.s.step(2)
+                self.s.step(4)
+                v = (v << 2) | (self.s.get("spi_io1_o") << 1) | self.s.get("spi_io0_o")   # at the rising edge
                 self.s.set("spi_sclk", 1)
                 self.s.step(4)
                 self.s.set("spi_sclk", 0)
-                self.s.step(1)
-                v = (v << 2) | (self.s.get("spi_io1_o") << 1) | self.s.get("spi_io0_o")
-                self.s.step(1)
             rx.append(v)
         self._end()
         return bytes(rx[self.dummy:])

@@ -103,6 +103,14 @@ module asp_spi_frontend #(
     assign sclk_rise = (sclk_sync[2:1] == 2'b01);
     assign sclk_fall = (sclk_sync[2:1] == 2'b10);
 
+    // With a dummy byte, read data changes right after the rising edge that samples the pair before it, so it
+    // has a whole SCLK period to reach the host. Without one the host can still drive IO0 there: falling edge.
+    // @rule TURN-4
+    localparam bit LAUNCH_ON_RISE = DUAL_SPI_ENABLE && (DUAL_TURNAROUND != 0);
+    localparam logic [3:0] TURN_EDGES = !DUAL_SPI_ENABLE ? 4'd0 :
+                                        LAUNCH_ON_RISE ? 4'(DUAL_TURNAROUND - 1) : 4'd0;
+    wire launch = LAUNCH_ON_RISE ? sclk_rise : sclk_fall;
+
     // Doorbell Interrupt to Host CPU GPIO: Driven HIGH when egress TLP ready
     // @rule INT-1
     assign o_int_req = (i_egress_count != 8'h00);
@@ -127,7 +135,7 @@ module asp_spi_frontend #(
     logic [511:0] rx_shift_reg;
     logic [511:0] tx_shift_reg;
     logic [31:0]  status_shift_reg;
-    logic [3:0]   turn_cnt;      // SCLK falling edges left before the FPGA drives
+    logic [3:0]   turn_cnt;      // launch edges left before the one that drives the first pair
 
     logic         crc_err_flag;
     logic         overflow_flag;
@@ -261,7 +269,7 @@ module asp_spi_frontend #(
                             cmd_shift <= {cmd_shift[6:0], io0_in_sync[1]};
                             if (bit_cnt == 4'd7) begin
                                 bit_cnt <= 4'd0;
-                                turn_cnt <= DUAL_SPI_ENABLE ? 4'(DUAL_TURNAROUND) : 4'd0;
+                                turn_cnt <= TURN_EDGES;
                                 case ({cmd_shift[6:0], io0_in_sync[1]})
                                     CMD_READ_STATUS: begin
                                         state <= ST_STATUS_RESP;
@@ -300,11 +308,11 @@ module asp_spi_frontend #(
                     // Command 0xA0: Return 4-byte Status Vector
                     ST_STATUS_RESP: begin
                         if (turn_cnt != 4'd0) begin
-                            if (sclk_fall) turn_cnt <= turn_cnt - 4'd1;
+                            if (launch) turn_cnt <= turn_cnt - 4'd1;
                         end else if (DUAL_SPI_ENABLE) begin
-                            io0_oe <= 1'b1;
-                            io1_oe <= 1'b1;
-                            if (sclk_fall) begin
+                            if (launch) begin
+                                io0_oe <= 1'b1;
+                                io1_oe <= 1'b1;
                                 io0_out <= status_shift_reg[30];
                                 io1_out <= status_shift_reg[31];
                                 status_shift_reg <= {status_shift_reg[29:0], 2'b00};
@@ -379,11 +387,11 @@ module asp_spi_frontend #(
                     ST_READ_TLP_BURST: begin
                         // @rule TURN-1 DSPI-7
                         if (turn_cnt != 4'd0) begin
-                            if (sclk_fall) turn_cnt <= turn_cnt - 4'd1;
+                            if (launch) turn_cnt <= turn_cnt - 4'd1;
                         end else if (DUAL_SPI_ENABLE) begin
-                            io0_oe <= 1'b1;
-                            io1_oe <= 1'b1;
-                            if (sclk_fall) begin
+                            if (launch) begin
+                                io0_oe <= 1'b1;
+                                io1_oe <= 1'b1;
                                 // Byte k is at the top on pulse 4k: fold it into the CRC
                                 if (clk_pulse_cnt[1:0] == 2'b00 && clk_pulse_cnt[8:2] < 7'd60) begin
                                     crc_tx_byte <= tx_shift_reg[511:504];
