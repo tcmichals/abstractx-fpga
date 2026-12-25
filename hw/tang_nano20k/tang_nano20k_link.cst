@@ -31,21 +31,22 @@ IO_PORT "o_neopixel_pin" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
 // On-board WS2812
 IO_LOC "o_neopixel_board" 79;
 IO_PORT "o_neopixel_board" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
-// Motors 1..4: right row, 5th to 8th from USB. A 10k resistor to GND on each keeps it low before the design loads.
-IO_LOC "o_motor_pins[0]" 42;
-IO_PORT "o_motor_pins[0]" IO_TYPE=LVCMOS33 PULL_MODE=DOWN DRIVE=8;
-IO_LOC "o_motor_pins[1]" 41;
-IO_PORT "o_motor_pins[1]" IO_TYPE=LVCMOS33 PULL_MODE=DOWN DRIVE=8;
-IO_LOC "o_motor_pins[2]" 56;
-IO_PORT "o_motor_pins[2]" IO_TYPE=LVCMOS33 PULL_MODE=DOWN DRIVE=8;
-IO_LOC "o_motor_pins[3]" 54;
-IO_PORT "o_motor_pins[3]" IO_TYPE=LVCMOS33 PULL_MODE=DOWN DRIVE=8;
+// Motors 1..4: right row, 5th to 8th from USB. Bidirectional DShot rests high: 10k to 3.3 V on each, never to GND.
+IO_LOC "io_motor_pins[0]" 42;
+IO_PORT "io_motor_pins[0]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+IO_LOC "io_motor_pins[1]" 41;
+IO_PORT "io_motor_pins[1]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+IO_LOC "io_motor_pins[2]" 56;
+IO_PORT "io_motor_pins[2]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+IO_LOC "io_motor_pins[3]" 54;
+IO_PORT "io_motor_pins[3]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
 // RC channels 1..6, 3.3 V only
 IO_LOC "i_pwm_pins[0]" 48;
 IO_PORT "i_pwm_pins[0]" IO_TYPE=LVCMOS33 PULL_MODE=DOWN;
 IO_LOC "i_pwm_pins[1]" 55;
 IO_PORT "i_pwm_pins[1]" IO_TYPE=LVCMOS33 PULL_MODE=DOWN;
-IO_LOC "i_pwm_pins[2]" 85;
+// Not 85: the board has 10k to 3.3 V there (R57, SD card), so an open input reads as stuck high.
+IO_LOC "i_pwm_pins[2]" 74;
 IO_PORT "i_pwm_pins[2]" IO_TYPE=LVCMOS33 PULL_MODE=DOWN;
 IO_LOC "i_pwm_pins[3]" 77;
 IO_PORT "i_pwm_pins[3]" IO_TYPE=LVCMOS33 PULL_MODE=DOWN;

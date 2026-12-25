@@ -23,7 +23,9 @@ module asp_top #(
     // Real frequency of `clk`; DShot, WS2812 and PWM timing derive from it.
     // Every board top sets it explicitly. [SPEC-FPGA-CLK-01]
     parameter int CLK_FREQ_HZ    = 27_000_000,
-    parameter int NUM_PWM_INPUTS = 4
+    parameter int NUM_PWM_INPUTS = 4,
+    parameter bit IMU_ENABLE     = 1'b1, // 0: the processor reads the IMU itself
+    parameter bit DSHOT_BIDIR    = 1'b0  // [SPEC-FAB-16]: the board connects o_motor_oe and i_motor_pins
 ) (
     input  wire        clk,
     input  wire        rst_n,
@@ -52,6 +54,8 @@ module asp_top #(
 
     // Motor Outputs (4 channels) & Status NeoPixel Pin
     output logic [3:0] o_motor_pins,
+    output logic [3:0] o_motor_oe,
+    input  wire  [3:0] i_motor_pins = 4'b1111,
     output logic       o_neopixel_pin,
 
     // PWM Receiver / Input Capture Pins (NUM_PWM_INPUTS channels)
@@ -294,32 +298,50 @@ module asp_top #(
     );
 
     // IMU SPI Master & Auto-DMA IP Core (Base: 0x40000100)
-    asp_imu_auto_dma u_imu_core (
-        .clk                 (clk),
-        .rst_n               (sync_rst_n),
-        .i_sys_timestamp     (sys_timestamp),
-        .o_imu_sclk          (imu_sclk),
-        .o_imu_cs_n          (imu_cs_n),
-        .o_imu_mosi          (imu_mosi),
-        .i_imu_miso          (imu_miso),
-        .i_imu_int           (imu_int_i),
-        .wb_cyc_i            (wb_cyc && imu_sel),
-        .wb_stb_i            (wb_stb && imu_sel),
-        .wb_we_i             (wb_we),
-        .wb_adr_i            (wb_adr),
-        .wb_dat_i            (wb_dat_w),
-        .wb_dat_o            (imu_wb_dat_r),
-        .wb_ack_o            (imu_wb_ack),
-        .m_imu_stream_tdata  (imu_stream_tdata),
-        .m_imu_stream_tvalid (imu_stream_tvalid),
-        .m_imu_stream_tready (imu_stream_tready)
-    );
+    // @impl [SPEC-FAB-04] docs/SPECIFICATION.md (a block left out)
+    if (IMU_ENABLE) begin : gen_imu
+        asp_imu_auto_dma u_imu_core (
+            .clk                 (clk),
+            .rst_n               (sync_rst_n),
+            .i_sys_timestamp     (sys_timestamp),
+            .o_imu_sclk          (imu_sclk),
+            .o_imu_cs_n          (imu_cs_n),
+            .o_imu_mosi          (imu_mosi),
+            .i_imu_miso          (imu_miso),
+            .i_imu_int           (imu_int_i),
+            .wb_cyc_i            (wb_cyc && imu_sel),
+            .wb_stb_i            (wb_stb && imu_sel),
+            .wb_we_i             (wb_we),
+            .wb_adr_i            (wb_adr),
+            .wb_dat_i            (wb_dat_w),
+            .wb_dat_o            (imu_wb_dat_r),
+            .wb_ack_o            (imu_wb_ack),
+            .m_imu_stream_tdata  (imu_stream_tdata),
+            .m_imu_stream_tvalid (imu_stream_tvalid),
+            .m_imu_stream_tready (imu_stream_tready)
+        );
+    end else begin : gen_no_imu
+        // The page reads 0 and answers at once.
+        always_ff @(posedge clk or negedge sync_rst_n) begin
+            if (!sync_rst_n) imu_wb_ack <= 1'b0;
+            else             imu_wb_ack <= wb_cyc && wb_stb && imu_sel && !imu_wb_ack;
+        end
+        assign imu_wb_dat_r      = 32'd0;
+        assign imu_stream_tdata  = 512'd0;
+        assign imu_stream_tvalid = 1'b0;
+        assign imu_sclk          = 1'b0;
+        assign imu_cs_n          = 1'b1;
+        assign imu_mosi          = 1'b1;
+        logic _unused_imu;
+        assign _unused_imu = &{1'b0, imu_miso, imu_int_i, imu_stream_tready};
+    end
 
     // DShot / PWM Motor Control IP Core (Base: 0x40000200, 4 Channels)
     // @impl [SPEC-FPGA-CLK-01] hw/tang_nano20k/SPECIFICATION.md
     asp_dshot_core #(
         .CLK_FREQ_HZ (CLK_FREQ_HZ),
-        .NUM_CHANNELS(4)
+        .NUM_CHANNELS(4),
+        .BIDIR       (DSHOT_BIDIR)
     ) u_dshot_core (
         .clk           (clk),
         .rst_n         (sync_rst_n),
@@ -330,7 +352,9 @@ module asp_top #(
         .wb_data_i     (wb_dat_w),
         .wb_data_o     (dshot_wb_dat_r),
         .wb_ack        (dshot_wb_ack),
-        .o_motor_pins  (o_motor_pins)
+        .o_motor_pins  (o_motor_pins),
+        .o_motor_oe    (o_motor_oe),
+        .i_motor_pins  (i_motor_pins)
     );
 
     // PWM Receiver Decoder / Input Capture Core (Base: 0x40000300, NUM_PWM_INPUTS channels)

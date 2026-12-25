@@ -53,7 +53,7 @@ Addresses are offsets from `0x40000000`.
 | `0x300` | PWM decoder | `rtl/pwm/asp_pwm_decoder.sv` | yes | not yet |
 | `0x400` | DShot / serial pin mux | planned | | |
 | `0x500` | UART | `rtl/serial/asp_uart_core.sv` | **no** | not yet |
-| `0x600` | NeoPixel | `rtl/led/asp_neopixel_core.sv` | yes | not yet |
+| `0x600` | NeoPixel, RGB and RGBW | `rtl/led/asp_neopixel_core.sv` | yes, bits decoded at the pin | register writes from the studio |
 
 See [TODO.md](TODO.md) for what is next.
 

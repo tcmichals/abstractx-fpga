@@ -3,14 +3,15 @@
 
 `default_nettype wire
 
-// AbstractX Hardware NeoPixel (WS2812B) LED Controller IP Core
+// AbstractX Hardware NeoPixel (WS2812B, SK6812 RGBW) LED Controller IP Core
 // Base Address: 0x40000600
 //
 // Features:
 // - Single-wire 800 kHz NRZ pulse timing (T0H = 350ns, T1H = 700ns, Bit Period = 1250ns)
-// - Supports up to 32 RGB/RGBW NeoPixels in series
+// - Supports up to 32 NeoPixels in series, 24 (RGB) or 32 (RGBW) bits each
 // - Wishbone slave interface for status LED animations
 
+// @impl [SPEC-FAB-15] docs/SPECIFICATION.md
 module asp_neopixel_core #(
     parameter int CLK_FREQ_HZ = 50_000_000,
     parameter int MAX_LEDS = 32
@@ -44,8 +45,8 @@ module asp_neopixel_core #(
     localparam logic [15:0] CLKS_T1H = 16'(T1H_I);
     localparam logic [15:0] CLKS_RST = 16'(RST_I);
 
-    logic [23:0] led_colors [0:MAX_LEDS-1];
-    logic [31:0] reg_ctrl; // [5:0] = LEDs to send, 0 = off
+    logic [31:0] led_colors [0:MAX_LEDS-1]; // in wire order: G, R, B, W
+    logic [31:0] reg_ctrl; // [5:0] = LEDs to send, 0 = off; [8] = 32 bits per LED (RGBW)
 
     // Wishbone Writes
     always_ff @(posedge clk or negedge rst_n) begin
@@ -53,7 +54,7 @@ module asp_neopixel_core #(
             reg_ctrl  <= 32'd1; // Default: Enable, 1 LED
             wb_ack    <= 1'b0;
             wb_data_o <= 32'd0;
-            for (int i = 0; i < MAX_LEDS; i++) led_colors[i] <= 24'd0;
+            for (int i = 0; i < MAX_LEDS; i++) led_colors[i] <= 32'd0;
         end else begin
             wb_ack <= 1'b0;
             if (wb_cyc && wb_stb && !wb_ack) begin
@@ -62,7 +63,7 @@ module asp_neopixel_core #(
                     if (wb_addr[7:0] == 8'h00) begin
                         reg_ctrl <= wb_data_i;
                     end else if (wb_addr[7:2] > 6'd0 && wb_addr[7:2] <= MAX_LEDS[5:0]) begin
-                        led_colors[wb_addr[7:2]-6'd1] <= wb_data_i[23:0];
+                        led_colors[wb_addr[7:2]-6'd1] <= {wb_data_i[23:0], wb_data_i[31:24]};
                     end
                 end else begin
                     if (wb_addr[7:0] == 8'h00) wb_data_o <= reg_ctrl;
@@ -77,46 +78,49 @@ module asp_neopixel_core #(
     state_t state;
 
     logic [5:0]  led_idx;
-    logic [4:0]  bit_idx; // 24 bits per GRB pixel (Green[7:0], Red[7:0], Blue[7:0])
+    logic [4:0]  bit_idx; // 31 down to 8, or to 0 with white
+    logic        rgbw;    // for the whole frame
     logic [15:0] timer;
-    logic [23:0] cur_grb;
+    logic [31:0] cur_grbw;
 
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             state          <= ST_IDLE;
             timer          <= 16'd0;
             led_idx        <= 6'd0;
-            bit_idx        <= 5'd23;
+            bit_idx        <= 5'd31;
+            rgbw           <= 1'b0;
             o_neopixel_pin <= 1'b0;
-            cur_grb        <= 24'd0;
+            cur_grbw       <= 32'd0;
         end else if (reg_ctrl[5:0] != 6'd0) begin
             case (state)
                 ST_IDLE: begin
                     o_neopixel_pin <= 1'b0;
                     timer          <= 16'd0;
                     led_idx        <= 6'd0;
-                    bit_idx        <= 5'd23;
-                    cur_grb        <= led_colors[0];
+                    bit_idx        <= 5'd31;
+                    rgbw           <= reg_ctrl[8];
+                    cur_grbw       <= led_colors[0];
                     state          <= ST_SEND_BIT;
                 end
 
                 ST_SEND_BIT: begin
                     if (timer >= CLKS_BIT - 16'd1) begin
                         timer <= 16'd0;
-                        if (bit_idx == 5'd0) begin
-                            bit_idx <= 5'd23;
+                        if (bit_idx == (rgbw ? 5'd0 : 5'd8)) begin
+                            bit_idx <= 5'd31;
                             if (led_idx >= (reg_ctrl[5:0] - 6'd1) || led_idx >= 6'(MAX_LEDS - 1)) begin
                                 state <= ST_LATCH_RST;
                             end else begin
                                 led_idx <= led_idx + 6'd1;
-                                cur_grb <= led_colors[led_idx + 6'd1];
+                                cur_grbw <= led_colors[led_idx + 6'd1];
                             end
                         end else begin
                             bit_idx <= bit_idx - 5'd1;
                         end
                     end else begin
                         timer <= timer + 16'd1;
-                        if (cur_grb[bit_idx]) begin
+                        if (cur_grbw[bit_idx]) begin
                             o_neopixel_pin <= (timer < CLKS_T1H);
                         end else begin
                             o_neopixel_pin <= (timer < CLKS_T0H);

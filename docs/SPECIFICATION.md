@@ -53,7 +53,8 @@ flowchart TB
 * **Implementation Target**: `rtl/asp_top.sv`, `docs/ADDING_A_BLOCK.md`
 
 ### `[SPEC-FAB-04]` Address Map
-* **Requirement**: all blocks share one map, each with a 256-byte page at `0x400000xx`. A board that leaves a block out reads 0 there.
+* **Requirement**: all blocks share one map, each with a 256-byte page at `0x400000xx`. A design that leaves a block out reads 0 there, and
+  a write has no effect. `IMU_ENABLE = 0` of `asp_top` leaves the IMU block out, for boards whose processor reads the IMU itself.
 
   | Page | Block | Module | Status |
   | :--- | :--- | :--- | :--- |
@@ -128,6 +129,9 @@ flowchart LR
   choose a design, run, pause and step clocks; a register view built from the cores' JSON files, with reads and writes; a TLP log for both directions;
   and a pin view showing motors, NeoPixel, PWM and SPI as a timeline. A test drives the real GUI headless.
 * **Requirement**: it has controls for the board LEDs and the NeoPixels (one colour, an effect, or a colour for each pixel), and shows the RC inputs. It shows the motor registers but never writes them.
+* **Requirement**: every click on the NeoPixel controls is seen on the strip. Picking a colour changes the pixel clicked last, or all pixels when none was clicked since the last effect
+  or "Paint all"; it never only sets a brush. A click on a pixel lights it in the current colour, and switches it off when it already has that colour. The other pixels keep their colour.
+  The pixel squares show what the strip shows, in every effect.
 * **Status**: built: lights, RC inputs and the register view, on the simulator and on a Cubie A7Z over ssh. Not built: choosing a design, clock control, TLP log, pin view.
 * **Verified by**: `host-tests` (`tests/test_studio.py` clicks the real window)
 * **Implementation Target**: `src/axfpga/studio.py`
@@ -164,7 +168,33 @@ flowchart LR
 * **Verified by**: `host-tests` (`Lights` on the simulator); on the bench, 2026-12-24: Tang Nano 20K, 9 pixels, seen by the owner.
 * **Implementation Target**: `src/axfpga/board.py`, `src/axfpga/lights.py`, `tools/led_test.py`
 
+### `[SPEC-FAB-15]` NeoPixel Strips with 24 or 32 Bits per Pixel
+* **Requirement**: `asp_neopixel_core` drives both kinds of strip. Control register `0x600`: bits 5:0 are the number of pixels, bit 8 selects 32 bits per pixel (RGBW, SK6812); after reset it is 24 (RGB, WS2812B).
+* **Requirement**: pixel register `0x604 + 4 * n`: bits 23:16 green, 15:8 red, 7:0 blue, 31:24 white. The wire order is green, red, blue, then white if selected, each from its highest bit.
+* **Requirement**: the kind of strip is a setting of the host (`--rgbw` in the studio and in `tools/led_test.py`), since the strip cannot be asked. In RGBW the part common to red, green and blue goes to the white LED.
+* **Why**: found on the bench on 2026-12-25. An RGBW strip took the 24-bit data for red, green, blue as pinkish white, off, green: every pixel took 8 bits of the next one.
+* **Verified by**: `cocotb-regression` (`test_asp_neopixel_core_cocotb`, two pixels of each kind decoded from the pin), `host-tests` (`tests/test_studio.py`)
+* **Implementation Target**: `rtl/led/asp_neopixel_core.sv`, `src/axfpga/lights.py`
+
+### `[SPEC-FAB-16]` Bidirectional DShot
+* **Requirement**: control register `0x00` bit 8 selects bidirectional DShot600 for all channels (owner, 2026-12-25: needed for the RPM filter). The
+  line is inverted and rests high, and the 4-bit checksum of the command is inverted. That is how an ESC recognises the mode.
+* **Requirement**: bit 8 changes only while no channel is enabled; otherwise the write leaves it as it was. An ESC never sees the polarity change under a running motor.
+* **Requirement**: after a command the FPGA stops driving the line, and does not drive it again before the next command. A disabled channel is not driven.
+* **Requirement**: the ESC answers about 30 us later with 21 bits at 5/4 of the command's bit rate (750 kbit/s). The receiver aligns itself to every edge, so an ESC clock
+  5 % off is read correctly. An answer must start within 60 us.
+* **Requirement**: register `0x30 + 4 * n` (read only) holds channel n's answer: bits 11:0 the value of the last good answer; bit 16 the last command was answered well;
+  bit 17 its answer had a wrong code or checksum; bit 18 there was no answer; bits 31:24 count the good answers. A bad answer never changes the value.
+  The value is the electrical period: `(value & 0x1FF) << (value >> 9)` microseconds, `0xFFF` when the motor stands still.
+* **Requirement**: only a design whose motor pins can be released has the mode (`DSHOT_BIDIR = 1`); elsewhere bit 8 reads 0 and has no effect.
+* **Requirement (board)**: the motor lines need a pull-up to 3.3 V, not a pull-down: nobody drives them between the command and the answer. The ESC's
+  answer must not be above 3.3 V. A steady level is no command, so a line that is high before the design loads does not start a motor; to be confirmed on the bench without propellers.
+* **Status**: in simulation, against an ESC model written from the published protocol. No ESC has been connected.
+* **Verified by**: `cocotb-regression` (`test_asp_dshot_bidir_cocotb`)
+* **Implementation Target**: `rtl/motor/asp_dshot_core.sv`
+
 ### `[SPEC-FAB-14]` The FPGA's Side of the Link Rules
+* **Requirement**: only a packet's valid flag depends on the CRC result. The data register loads without waiting for it, because the result would otherwise have to reach 480 flip-flops in one clock.
 * **Requirement**: the FPGA keeps `[SPEC-TLP-LINK-01]`: a queue of 16 packets each way (`asp_tlp_fifo`), errors reported once, and an end to every register access after at most 256 clocks.
 * **Why**: found on the bench on 2026-12-24. There was room for one packet each way, so overlapping requests were lost; a read of an address no block has stopped the link until the FPGA was
   loaded again; the error flags never cleared; and a packet of higher priority could take the place of the one being read.

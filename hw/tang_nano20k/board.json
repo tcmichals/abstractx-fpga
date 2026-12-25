@@ -1,0 +1,10 @@
+{
+  "source": "Sipeed Tang Nano 20K schematics 3921 and 3923",
+  "pull_ups": {
+    "80": "R53 10k, SD card D2",
+    "81": "R54 10k, SD card D3",
+    "82": "R55 10k, SD card CMD",
+    "84": "R56 10k, SD card D0",
+    "85": "R57 10k, SD card D1"
+  }
+}

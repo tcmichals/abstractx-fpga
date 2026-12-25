@@ -28,7 +28,7 @@ else ifeq ($(TOPLEVEL), asp_axi_lite_bridge)
 else ifeq ($(TOPLEVEL), asp_imu_auto_dma)
     VERILOG_SOURCES = $(RTL_DIR)/imu/asp_imu_auto_dma.sv
 else ifeq ($(TOPLEVEL), asp_dshot_core)
-    VERILOG_SOURCES = $(RTL_DIR)/motor/asp_dshot_core.sv
+    VERILOG_SOURCES = $(RTL_DIR)/motor/asp_dshot_core.sv $(RTL_DIR)/motor/asp_dshot_answer.sv
 else ifeq ($(TOPLEVEL), asp_pwm_decoder)
     VERILOG_SOURCES = $(RTL_DIR)/pwm/asp_pwm_decoder.sv
 else ifeq ($(TOPLEVEL), asp_neopixel_core)
@@ -42,6 +42,7 @@ else ifeq ($(TOPLEVEL), asp_top)
                       $(RTL_DIR)/spi/asp_spi_frontend.sv \
                       $(RTL_DIR)/imu/asp_imu_auto_dma.sv \
                       $(RTL_DIR)/motor/asp_dshot_core.sv \
+                      $(RTL_DIR)/motor/asp_dshot_answer.sv \
                       $(RTL_DIR)/pwm/asp_pwm_decoder.sv \
                       $(RTL_DIR)/led/asp_neopixel_core.sv \
                       $(RTL_DIR)/serial/asp_uart_core.sv

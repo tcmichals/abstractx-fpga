@@ -27,11 +27,13 @@ BLUE, GOOD, BAD, DIM = (imgui.ImVec4(*c, 1) for c in ((.486, .675, .973), (.2, .
 class Model:
     """The window sets what it wants; one thread owns the host and talks to the FPGA."""
 
-    def __init__(self, open_host, pixels=9):
+    def __init__(self, open_host, pixels=9, rgbw=False):
         self.open_host = open_host
+        self.rgbw = rgbw                   # the strip has a white LED in each pixel
         self.leds, self.pixels, self.level = 1, pixels, 8
         self.color, self.effect = [0.0, 1.0, 0.0], 0
         self.paint = [(0.0, 0.0, 0.0)] * MAX_PIXELS     # each pixel's own colour
+        self.last = None                   # the pixel clicked last; None: a colour is for all
         self.regs, self.rc = {}, [None] * 6
         self.id = self.motor_enable = self.error = None
         self.read_all = True
@@ -39,6 +41,10 @@ class Model:
         self.wake = threading.Event()      # something was clicked
         self.link_ms = 0.0
         self.thread = threading.Thread(target=self._loop, daemon=True)
+
+    def shown(self):
+        """What the strip shows now, for the squares."""
+        return self._colors(time.monotonic())
 
     def _colors(self, t):
         n = self.pixels
@@ -79,13 +85,13 @@ class Model:
             if self.leds != leds:
                 leds = self.leds
                 Lights(h, 1, 0).leds(leds)
-            want = (self.pixels, self.level, self._colors(t0))
+            want = (self.pixels, self.level, self._colors(t0), self.rgbw)
             if want != shown:
                 shown = want
                 if lit is not None and lit > want[0]:       # a shorter strip: darken the rest first
-                    Lights(h, lit, 0).pixels([(0, 0, 0)] * lit)
+                    Lights(h, lit, 0, want[3]).pixels([(0, 0, 0)] * lit)
                 lit = want[0]
-                Lights(h, want[0], want[1]).pixels(want[2])
+                Lights(h, want[0], want[1], want[3]).pixels(want[2])
             if t0 >= next_poll:
                 next_poll = t0 + 0.1
                 *self.rc, self.motor_enable = h.read_many([f"pwm_decoder.ch{i}" for i in range(1, 7)] + ["dshot.enable"])
@@ -96,20 +102,44 @@ class Model:
             h.log.clear()
             self.link_ms = (time.monotonic() - t0) * 1000
             self.wake.wait(0.03 if self.effect in (2, 3) else 0.1)     # a click ends the wait
-        Lights(h, lit or 1, 0).pixels([(0, 0, 0)] * (lit or 1))
+        Lights(h, lit or 1, 0, self.rgbw).pixels([(0, 0, 0)] * (lit or 1))
         Lights(h, 1, 0).leds(1)
 
     def wanted(self):
-        return self.leds, self.pixels, self.level, self.effect, tuple(self.color), self.paint, self.read_all
+        return self.leds, self.pixels, self.level, self.effect, tuple(self.color), self.paint, self.rgbw, self.read_all
+
+    def set_effect(self, i):
+        if i == PER_PIXEL and self.effect != PER_PIXEL:
+            self._keep()
+        self.effect, self.last = i, None
+
+    def _keep(self):
+        """Per pixel starts from what is lit."""
+        lit = [tuple(c) for c in self.shown()]
+        self.paint = lit + [(0.0, 0.0, 0.0)] * (MAX_PIXELS - len(lit))
 
     def pick(self, c):
         self.color = list(c)
-        if self.effect not in (1, 2, PER_PIXEL):
+        if self.effect == PER_PIXEL:
+            if self.last is None:
+                self.paint = [tuple(c)] * MAX_PIXELS
+            else:
+                self.set_pixel(self.last, c)
+        elif self.effect != 2:
             self.effect = 1
 
+    def click_pixel(self, i):
+        c = tuple(self.color)
+        self.set_pixel(i, (0.0, 0.0, 0.0) if tuple(self.shown()[i]) == c else c)
+
     def set_pixel(self, i, c):
+        if self.effect != PER_PIXEL:
+            self._keep()
         self.paint = [tuple(c) if k == i else old for k, old in enumerate(self.paint)]
-        self.effect = PER_PIXEL
+        self.effect, self.last = PER_PIXEL, i
+
+    def set_all(self, c):
+        self.paint, self.effect, self.last = [tuple(c)] * MAX_PIXELS, PER_PIXEL, None
 
     def start(self):
         self.thread.start()
@@ -143,7 +173,7 @@ def _lights(m):
         if i:
             imgui.same_line()
         if imgui.radio_button(name, m.effect == i):
-            m.effect = i
+            m.set_effect(i)
     for i, (name, c) in enumerate(COLORS.items()):
         if i:
             imgui.same_line()
@@ -154,25 +184,26 @@ def _lights(m):
         m.pick(c)
     m.level = imgui.slider_int("Brightness", m.level, 1, MAX_LEVEL, flags=imgui.SliderFlags_.always_clamp)[1]
     m.pixels = imgui.slider_int("Pixels", m.pixels, 1, MAX_PIXELS, flags=imgui.SliderFlags_.always_clamp)[1]
-    imgui.text_colored(DIM, "Click a pixel to paint it with the colour above, right-click to switch it off")
-    for i in range(m.pixels):
+    m.rgbw = imgui.checkbox("RGBW strip (32 bits per pixel)", m.rgbw)[1]
+    imgui.text_colored(DIM, "Click a pixel to switch it on or off. A colour changes " + ("all pixels." if m.last is None else f"pixel {m.last}."))
+    for i, lit in enumerate(m.shown()):
         if i % 8:
             imgui.same_line()
-        shade = imgui.ImVec4(*(0.12 + 0.88 * x for x in m.paint[i]), 1)
+        shade = imgui.ImVec4(*(0.12 + 0.88 * x for x in lit), 1)
         for part in (imgui.Col_.button, imgui.Col_.button_hovered, imgui.Col_.button_active):
             imgui.push_style_color(part, shade)
         if imgui.button(f"##px{i}", (40, 32)):
-            m.set_pixel(i, m.color)
+            m.click_pixel(i)
         imgui.pop_style_color(3)
         if imgui.is_item_clicked(imgui.MouseButton_.right):
             m.set_pixel(i, (0, 0, 0))
         if imgui.is_item_hovered():
             imgui.set_tooltip(f"Pixel {i}")
     if imgui.button("Paint all"):
-        m.paint, m.effect = [tuple(m.color)] * MAX_PIXELS, PER_PIXEL
+        m.set_all(m.color)
     imgui.same_line()
     if imgui.button("Clear all"):
-        m.paint, m.effect = [(0.0, 0.0, 0.0)] * MAX_PIXELS, PER_PIXEL
+        m.set_all((0.0, 0.0, 0.0))
 
 
 def _inputs(m):
@@ -249,11 +280,12 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--sim", action="store_true", help="the simulated RTL instead of a board")
     ap.add_argument("--pixels", type=int, default=9, choices=range(1, MAX_PIXELS + 1), metavar="N")
+    ap.add_argument("--rgbw", action="store_true", help="the strip has a white LED in each pixel (SK6812 RGBW)")
     ap.add_argument("ssh", nargs="*", help="after --: the ssh command to the A7Z")
     a = ap.parse_args()
     if a.sim == bool(a.ssh):
         ap.error("give --sim, or -- and the ssh command")
-    m = Model((lambda: FpgaHost.simulated("spi_fabric")) if a.sim else (lambda: connect(a.ssh)), a.pixels)
+    m = Model((lambda: FpgaHost.simulated("spi_fabric")) if a.sim else (lambda: connect(a.ssh)), a.pixels, a.rgbw)
     m.start()
     try:
         immapp.run(runner(m))

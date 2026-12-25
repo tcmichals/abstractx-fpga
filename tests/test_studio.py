@@ -4,6 +4,7 @@
 
 @verifies [SPEC-FAB-07] docs/SPECIFICATION.md
 @verifies [SPEC-FAB-13] docs/SPECIFICATION.md (Lights)
+@verifies [SPEC-FAB-15] docs/SPECIFICATION.md (host side)
 """
 import time
 
@@ -51,13 +52,34 @@ def test_clicks_reach_the_fpga():
             ctx.item_click("**/Red")
             wait(lambda: (0x40000604, 0x000800) in writes, "red, level 8, did not arrive as G R B")
             wait(lambda: (0x40000600, 3) in writes, "the strip was not started")
-            ctx.item_click("**/Per pixel")
-            ctx.item_click("**/Blue")
-            ctx.item_click("**/##px1")
-            ctx.item_click("**/Green")
-            ctx.item_click("**/##px2")
-            want = [(0x40000604, 0), (0x40000608, 0x000008), (0x4000060C, 0x080000), (0x40000600, 3)]
-            wait(lambda: any(writes[i:i + 4] == want for i in range(len(writes))), "pixels 1 blue and 2 green did not arrive")
+            R, G, B, OFF = 0x000800, 0x080000, 0x000008, 0      # wire order G R B, level 8
+
+            def strip(*c):
+                want = [(0x40000604 + 4 * i, v) for i, v in enumerate(c)] + [(0x40000600, 3)]
+                wait(lambda: writes[-4:] == want and [tuple(round(8 * x) for x in s) for s in m.shown()]
+                     == [(v >> 8 & 255, v >> 16, v & 255) for v in c], f"the strip and the squares did not become {want}, last {writes[-4:]}")
+            strip(R, R, R)
+            for click, want in [("Per pixel", (R, R, R)),       # keeps what is lit
+                                ("Blue", (B, B, B)),            # no pixel clicked: all
+                                ("Red", (R, R, R)),
+                                ("##px1", (R, OFF, R)),         # already red: off, the others stay
+                                ("##px1", (R, R, R)),           # and on again
+                                ("Blue", (R, B, R)),            # the pixel clicked last
+                                ("##px2", (R, B, B)),
+                                ("Green", (R, B, G)),
+                                ("Paint all", (G, G, G)),
+                                ("Red", (R, R, R)),             # all again
+                                ("Off", (OFF, OFF, OFF)),
+                                ("##px0", (R, OFF, OFF)),       # from off, one pixel
+                                ("Clear all", (OFF, OFF, OFF)),
+                                ("Blue", (B, B, B))]:
+                ctx.item_click("**/" + click)
+                strip(*want)
+            ctx.item_click("**/RGBW strip (32 bits per pixel)")
+            wait(lambda: writes[-1] == (0x40000600, 0x103), "RGBW was not selected")
+            ctx.item_click("**/White")
+            wait(lambda: writes[-4:] == [(0x40000604 + 4 * i, 0x08000000) for i in range(3)] + [(0x40000600, 0x103)],
+                 "white did not go to the white LED")
             out.append("ok")
         except Exception as e:  # must not vanish in the engine
             out.append(f"{type(e).__name__}: {e}")

@@ -3,7 +3,7 @@
   "files": [
     "rtl/led/asp_neopixel_core.sv"
   ],
-  "desc": "WS2812B status LED",
+  "desc": "WS2812B or SK6812 RGBW strip; ctrl: bits 5:0 pixels, bit 8 RGBW",
   "pins": [
     "o_neopixel_pin"
   ],

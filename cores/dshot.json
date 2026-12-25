@@ -1,14 +1,17 @@
 {
   "module": "asp_dshot_core",
   "files": [
-    "rtl/motor/asp_dshot_core.sv"
+    "rtl/motor/asp_dshot_core.sv",
+    "rtl/motor/asp_dshot_answer.sv"
   ],
-  "desc": "DShot and servo PWM outputs",
+  "desc": "DShot600 motor outputs, normal or bidirectional; ctrl bit 8: bidirectional",
   "params": {
     "NUM_CHANNELS": 4
   },
   "pins": [
-    "o_motor_pins"
+    "o_motor_pins",
+    "o_motor_oe",
+    "i_motor_pins"
   ],
   "regs": [
     {
@@ -45,6 +48,26 @@
       "name": "throttle3",
       "offset": 28,
       "access": "rw"
+    },
+    {
+      "name": "answer0",
+      "offset": 48,
+      "access": "ro"
+    },
+    {
+      "name": "answer1",
+      "offset": 52,
+      "access": "ro"
+    },
+    {
+      "name": "answer2",
+      "offset": 56,
+      "access": "ro"
+    },
+    {
+      "name": "answer3",
+      "offset": 60,
+      "access": "ro"
     }
   ]
 }

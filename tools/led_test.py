@@ -20,13 +20,14 @@ def main():
     ap.add_argument("--pixels", type=int, default=9, help="1 to 31")
     ap.add_argument("--level", type=int, default=8, help="brightness of one colour, 1 to 64 of 255")
     ap.add_argument("--rounds", type=int, default=1)
+    ap.add_argument("--rgbw", action="store_true", help="the strip has a white LED in each pixel (SK6812 RGBW)")
     ap.add_argument("ssh", nargs="+")
     a = ap.parse_args()
     if not (1 <= a.pixels <= MAX_PIXELS and 1 <= a.level <= MAX_LEVEL):
         ap.error("pixels 1..31, level 1..64")
     h = connect(a.ssh)
     print(f"FPGA id {h.read('sys_regs.id_rev'):#010x}, motor enable {h.read('dshot.enable'):#x}", flush=True)
-    x = Lights(h, a.pixels, a.level)
+    x = Lights(h, a.pixels, a.level, a.rgbw)
     colors = {"red": (1, 0, 0), "green": (0, 1, 0), "blue": (0, 0, 1), "white": (1, 1, 1)}
     for _ in range(a.rounds):
         for n in range(6):

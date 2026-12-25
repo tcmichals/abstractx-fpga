@@ -238,6 +238,12 @@ module asp_spi_frontend #(
             if (crc_rx_v) rx_crc <= crc32_byte(rx_crc, crc_rx_byte);
             if (crc_tx_v) tx_crc <= crc32_byte(tx_crc, crc_tx_byte);
 
+            // The data follows the shift register while no packet waits; only the valid flag depends
+            // on the CRC, so its result need not reach 480 flip-flops in one clock.
+            if (!o_tlp_rx_valid) begin
+                o_tlp_rx_data <= {DUAL_SPI_ENABLE ? rx_dual_complete[511:32] : rx_single_complete[511:32], 32'd0};
+            end
+
             // Clear valid flag once downstream consumer accepts TLP
             if (o_tlp_rx_valid && i_tlp_rx_ready) begin
                 o_tlp_rx_valid <= 1'b0;
@@ -348,7 +354,6 @@ module asp_spi_frontend #(
                                     // @rule LINK-5 LINK-2 (overflow)
                                     if (rx_dual_complete[31:0] == rx_crc_wire) begin
                                         if (!o_tlp_rx_valid) begin
-                                            o_tlp_rx_data  <= {rx_dual_complete[511:32], 32'd0};
                                             o_tlp_rx_valid <= 1'b1;
                                         end else begin
                                             overflow_flag <= 1'b1;
@@ -369,7 +374,6 @@ module asp_spi_frontend #(
                                     state <= ST_TLP_COMPLETE;
                                     if (rx_single_complete[31:0] == rx_crc_wire) begin
                                         if (!o_tlp_rx_valid) begin
-                                            o_tlp_rx_data  <= {rx_single_complete[511:32], 32'd0};
                                             o_tlp_rx_valid <= 1'b1;
                                         end else begin
                                             overflow_flag <= 1'b1;
